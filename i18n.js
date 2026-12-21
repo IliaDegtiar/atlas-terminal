@@ -62,7 +62,7 @@
   }
   var busy = false, timer = 0;
   function run() { busy = true; try { walk(document.body); document.title = lang === "en" ? "Atlas — analytics terminal" : "Атлас — аналитический терминал"; document.documentElement.lang = lang; } finally { busy = false; } }
-  new MutationObserver(function () { if (busy) return; clearTimeout(timer); timer = setTimeout(run, 30); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder"] });
+  new MutationObserver(function () { if (busy) return; if (lang === "en") run(); clearTimeout(timer); timer = setTimeout(run, 30); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder"] });
   window.I18N = { set: function (l) { lang = l; try { localStorage.setItem("atlas.lang", l); } catch (e) {} run(); }, get: function () { return lang; }, miss: function () { return Object.keys(miss); }, en: function (s) { return EN.terms[s] || s; }, tr: tr };
   var saved = ""; try { saved = localStorage.getItem("atlas.lang") || ""; } catch (e) {}
   var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "ru").toLowerCase();
