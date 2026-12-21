@@ -62,7 +62,20 @@
   }
   var busy = false, timer = 0;
   function run() { busy = true; try { walk(document.body); document.title = lang === "en" ? "Atlas — analytics terminal" : "Атлас — аналитический терминал"; document.documentElement.lang = lang; } finally { busy = false; } }
-  new MutationObserver(function () { if (busy) return; if (lang === "en") run(); clearTimeout(timer); timer = setTimeout(run, 30); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder"] });
+  var NUM = /^[\s\d.,:%+\-\u2212\u2013\u2014\/]*$/;
+  new MutationObserver(function (recs) {
+    if (busy) return;
+    if (lang !== "en") { clearTimeout(timer); timer = setTimeout(run, 30); return; }
+    busy = true;
+    try {
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i], t = r.target;
+        if (r.type === "childList") { for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]); }
+        else if (r.type === "characterData") { if (!NUM.test(t.nodeValue || "")) node(t); }   // бегущие счётчики (только цифры) не трогаем
+        else if (r.type === "attributes") node(t);
+      }
+    } finally { busy = false; }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder"] });
   window.I18N = { set: function (l) { lang = l; try { localStorage.setItem("atlas.lang", l); } catch (e) {} run(); }, get: function () { return lang; }, miss: function () { return Object.keys(miss); }, en: function (s) { return EN.terms[s] || s; }, tr: tr };
   var saved = ""; try { saved = localStorage.getItem("atlas.lang") || ""; } catch (e) {}
   var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "ru").toLowerCase();
