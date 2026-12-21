@@ -1,0 +1,1 @@
+window.ISSUES=[{"d": "2026-12-22", "pdf": "issues/2026-12-22/Atlas_macro_review_2026-12-22.pdf"}];
