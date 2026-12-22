@@ -296,7 +296,7 @@
 
   // ---------- компания
   var med = function (a) { a = a.filter(function (x) { return x != null && !isNaN(x); }).sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : null; };
-  var CO = [["", "Вывод"], ["years", "По годам"], ["quarters", "По кварталам"], ["peers", "Против отрасли"]];
+  var CO = [["", "Вывод"], ["statements", "Отчётность"], ["mult", "Мультипликаторы"], ["years", "Графики по годам"], ["quarters", "Графики по кварталам"], ["peers", "Против отрасли"]];
   V.company = function (t, tab) {
     var c = C.companies.filter(function (x) { return x.t === t; })[0]; if (!c) return "<h1>Компания не найдена</h1>"; tab = tab || "";
     var ind = C.companies.filter(function (x) { return x.industry === c.industry; }), sec = C.companies.filter(function (x) { return x.sector === c.sector; }), H = c.h || { y: [], q: [] };
@@ -306,7 +306,9 @@
       '<div class="acts">' + star("t:" + t) + ' <a class="fav" onclick="window.print()">⎙ Печать / PDF</a></div><div class="ptabs">' + CO.map(function (x) { return '<a href="#/company/' + encodeURIComponent(t) + (x[0] ? "/" + x[0] : "") + '" class="' + (x[0] === tab ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + "</div>";
     var money = '<div class="note">Суммы в миллионах валюты отчёта: ' + esc(H.ccy || "—") + ". Источник: отчётность компании в SEC. Описание отчётности, а не рекомендация.</div>";
     var cmp = function (k, tt, d, zero) { var m1 = med(ind.map(function (x) { return x[k]; })), m2 = med(sec.map(function (x) { return x[k]; })); return fig(tt, "отчётность компаний (SEC); расчёты Атласа", bars([[c.t, c[k], "#C8392E"], ["Медиана отрасли", m1, "#4a6fa5"], ["Медиана сектора", m2, "#6b7a99"]].filter(function (x) { return x[1] != null; }), { w: 430, L: 120, fmt: function (v) { return f1(v, d, zero); } })); };
-    if (tab === "years") {
+    if (tab === "statements" || tab === "mult") {
+      h += EXT_API.fin ? EXT_API.fin(t, tab) : "";
+    } else if (tab === "years") {
       if (!H.y.length) return h + '<div class="box">Годовой отчётности в базе нет.</div>';
       var ser = function (i, n, col) { return fig(n + ", млрд", "SEC", line([{ n: n, c: col, pts: H.y.map(function (r) { return [r[0].slice(0, 4), r[i] == null ? null : r[i] / 1000]; }) }], { h: 180, w: 520, d: 1, zero: true })); };
       h += '<div class="grid g2"><div>' + ser(1, "Выручка", "#4a6fa5") + "</div><div>" + ser(2, "Чистая прибыль", "#2D5A3F") + "</div><div>" + ser(3, "Свободный денежный поток", "#B07A1E") + "</div><div>" + ser(4, "Долг", "#C8392E") + "</div></div>" +
