@@ -489,7 +489,7 @@
     app.innerHTML = html;
     if (!(sub && key === "ism" || sub || (route.last && route.last[0] === r && route.last[1] === arg && (key === "country" || key === "company")))) window.scrollTo(0, 0);
     route.last = [r, arg];
-    var cur = ALIAS[r] || (r === "forecasts" && arg === "us" ? "#/forecasts/us" : r === "lab" && arg ? "#/lab/" + arg : "#/" + r), grp = NAV[0];
+    var cur = ALIAS[r] || (r === "forecasts" && arg === "us" ? "#/forecasts/us" : r === "lab" && arg ? "#/lab/" + arg : r === "usdeep" ? "#/usdeep/" + (arg || "surveys") : "#/" + r), grp = NAV[0];
     NAV.forEach(function (g) { if (g[1].some(function (x) { return x[0] === cur; })) grp = g; });
     $("#nav").innerHTML = NAV.map(function (g) { return '<a href="' + g[1][0][0] + '" class="' + (g === grp ? "on" : "") + '">' + g[0] + "</a>"; }).join("");
     $("#sub").innerHTML = grp[1].length > 1 ? grp[1].map(function (x) { return '<a href="' + x[0] + '" class="' + (x[0] === cur ? "on" : "") + '">' + x[1] + "</a>"; }).join("") : "";
