@@ -29,7 +29,7 @@
     series.forEach(function (s) { s.pts = s.pts.filter(function (p) { return p[1] != null; }); s.pts.forEach(function (p) { all.push(p[1]); keys[p[0]] = 1; }); });
     if (!all.length) return '<div class="sm">нет данных</div>';
     var ks = Object.keys(keys).sort(), ix = {}; ks.forEach(function (k, i) { ix[k] = i; });
-    var lo = Math.min.apply(0, all), hi = Math.max.apply(0, all); if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); } var pd = (hi - lo) * .1 || 1; lo -= pd; hi += pd;
+    var lo = Math.min.apply(0, all), hi = Math.max.apply(0, all), pos = lo >= 0; if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); } var pd = (hi - lo) * .1 || 1; lo -= pd; hi += pd; if (o.zero && pos) lo = 0; L = Math.max(L, 12 + 6.5 * f1(hi, o.d == null ? 1 : o.d).length);
     var n = ks.length, X = function (i) { return L + (w - L - R) * i / Math.max(1, n - 1); }, Y = function (v) { return T + (h - T - B) * (1 - (v - lo) / (hi - lo)); }, out = "", d1 = o.d == null ? 1 : o.d;
     for (var k = 0; k < 5; k++) { var v = lo + (hi - lo) * k / 4; out += '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#fff" stroke-width="1.3"/><text x="' + (L - 5) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end" font-size="10" fill="#555">' + f1(v, d1) + "</text>"; }
     if (o.zero) out += '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#444"/>';
@@ -103,7 +103,7 @@
     var real = C.countries.filter(function (c) { return c.c !== "EA"; }), cnt = {}; PH.forEach(function (p) { cnt[p] = real.filter(function (c) { return c.phase === p; }).length; });
     var cpis = real.filter(function (c) { return c.cpi_yoy != null; }).sort(function (a, b) { return b.cpi_yoy - a.cpi_yoy; });
     var cover = '<div class="cov" style="background-image:url(img/cover.jpg)"><div class="kick" style="color:#fff">Макро-обзор · ' + dru(C.asof) + "</div><h1>Мир в разных фазах: " + real.length + " экономик, ставки, доллар и доли портфеля</h1><div class=\"lead\">Единого мирового цикла нет: " + cnt["Подъём"] + " экономик растут, " + cnt["Стагфляция"] + " страдают от высоких цен при слабом росте</div>" +
-      '<div class="ctas"><a class="cta" href="#/countries">Открыть страны <i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 11 3M5 3h6v6"/></svg></i></a><a class="cta ghost" href="#/compare">Сравнить страны <i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 11 3M5 3h6v6"/></svg></i></a>' + (C.pdf ? '<a class="cta ghost" href="issues/' + C.asof + '/' + C.pdf + '">Скачать PDF <i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8m-3-3 3 3 3-3M2 12h10"/></svg></i></a>' : "") + '</div><div class="hk"><div><b>' + real.length + "</b><span>экономик в обзоре</span></div><div><b>" + cnt["Стагфляция"] + "</b><span>в стагфляции</span></div><div><b>" + f1(cpis[0].cpi_yoy) + " %</b><span>инфляция: " + esc(cpis[0].n) + "</span></div><div><b>" + C.cb.hike + " / " + C.cb.cut + "</b><span>банков повысили / снизили ставку</span></div></div></div>";
+      '<div class="ctas"><a class="cta" href="#/countries">Открыть страны <i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 11 3M5 3h6v6"/></svg></i></a><a class="cta ghost" href="#/compare">Сравнить страны <i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 11 3M5 3h6v6"/></svg></i></a>' + (C.pdf ? '<a class="cta ghost" href="' + C.pdf + '">Скачать PDF <i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8m-3-3 3 3 3-3M2 12h10"/></svg></i></a>' : "") + '</div><div class="hk"><div><b>' + real.length + "</b><span>экономик в обзоре</span></div><div><b>" + cnt["Стагфляция"] + "</b><span>в стагфляции</span></div><div><b>" + f1(cpis[0].cpi_yoy) + " %</b><span>инфляция: " + esc(cpis[0].n) + "</span></div><div><b>" + C.cb.hike + " / " + C.cb.cut + "</b><span>банков повысили / снизили ставку</span></div></div></div>";
     var h = cover + '<h2 class="s" style="border:0;margin-top:0">Карта фаз</h2><div class="lead">Каждая плитка — страна. Выберите, чем её раскрасить; нажмите на плитку, чтобы открыть карточку.</div>' +
       '<div class="tabs" id="pmt">' + Object.keys(MODES).map(function (k) { return '<button data-m="' + k + '"' + (k === "phase" ? ' class="on"' : "") + ">" + MODES[k][0] + "</button>"; }).join("") + '</div><div id="pmap">' + pmap("phase") + "</div>" +
       '<div class="lgd">Фазы: ' + PH.map(function (p) { return '<span class="lg"><i style="background:' + PC[p] + '"></i>' + p + "</span>"; }).join("") + " · для показателей зелёный — лучше, красный — хуже</div>" +
@@ -155,22 +155,6 @@
     return '<h1>Страны</h1><div class="lead">' + (C.countries.length - 1) + " экономик и еврозона: фаза цикла, инфляция, ставки, рынок труда, рост. Нажмите на заголовок столбца, чтобы отсортировать.</div>" +
       '<div class="tools"><select id="freg">' + regs + '</select><select id="fph">' + phs + '</select><input id="ftx" placeholder="Название страны"><button class="fav" data-csv="countries">⬇ CSV</button></div><div id="ctab"></div>';
   };
-  V.country = function (code) {
-    var c = cmap[code]; if (!c) return "<h1>Страна не найдена</h1>"; var s = c.spark || {}, fi = c.fiscal || {};
-    var ser = function (k, col) { return s[k] ? line([{ n: k, c: col, pts: recent(s[k], 4) }], { h: 170, w: 520 }) : '<div class="sm">нет данных</div>'; };
-    var tx = [];
-    if (c.cpi_yoy != null) tx.push("Инфляция " + f1(c.cpi_yoy) + " % г/г" + (c.cpi_gap != null && c.cpi_tgt != null ? ", " + (c.cpi_gap > 0 ? "выше" : "ниже") + " цели (" + f1(c.cpi_tgt, 0) + " %) на " + f1(Math.abs(c.cpi_gap)) + " п.п." : "") + (c.cpi_yoy_ch6 != null ? "; за полгода " + (c.cpi_yoy_ch6 > 0 ? "выросла" : "снизилась") + " на " + f1(Math.abs(c.cpi_yoy_ch6)) + " п.п." : "."));
-    if (c.policy_rate != null) tx.push("Ключевая ставка " + f1(c.policy_rate, 2) + " %" + (c.real_rate != null ? "; реальная ставка " + f1(c.real_rate, 1, 1) + " п.п." : "") + ".");
-    if (c.unemp != null) tx.push("Безработица " + f1(c.unemp) + " %" + (c.gdp_yoy != null ? "; рост ВВП " + f1(c.gdp_yoy, 1, 1) + " % г/г" : "") + ".");
-    if (c.y10 != null) tx.push("Доходность 10-летних облигаций " + f1(c.y10, 2) + " %.");
-    var fs = []; if (fi.gov_debt && fi.gov_debt.now != null) fs.push("госдолг " + f1(fi.gov_debt.now, 0) + " % ВВП"); if (fi.gov_balance && fi.gov_balance.now != null) fs.push("бюджет " + f1(fi.gov_balance.now, 1, 1) + " % ВВП"); if (fi.ca_gdp && fi.ca_gdp.now != null) fs.push("счёт текущих операций " + f1(fi.ca_gdp.now, 1, 1) + " % ВВП");
-    if (fs.length) tx.push("Государственные финансы (МВФ): " + fs.join("; ") + ".");
-    var rk = function (k) { var a = C.countries.filter(function (x) { return x.c !== "EA" && x[k] != null; }).sort(function (x, y) { return y[k] - x[k]; }); var i = a.findIndex(function (x) { return x.c === code; }); return i < 0 ? "—" : (i + 1) + " из " + a.length; };
-    return '<div class="chero" style="--pc:' + (PC[c.phase] || "#2B4369") + '"><a href="#/countries" class="sm">← Все страны</a><h1>' + esc(c.n) + '</h1><div>' + pill(c.phase) + ' <span class="sm">стадия: ' + esc(c.stage || "—") + " · " + esc(c.region) + "</span></div></div>" +
-      '<div class="bns"><div class="bn"><b>' + f1(c.cpi_yoy) + '</b><span>инфляция, % г/г (место ' + rk("cpi_yoy") + ')</span></div><div class="bn"><b>' + f1(c.policy_rate, 2) + '</b><span>ключевая ставка, %</span></div><div class="bn"><b>' + f1(c.unemp) + '</b><span>безработица, %</span></div><div class="bn"><b>' + f1(c.w) + '</b><span>доля в модельном портфеле, %</span></div></div>' +
-      "<p>" + esc(tx.join(" ")) + "</p>" + '<div class="grid g2"><div>' + fig("Инфляция, % г/г", "национальная статистика, ОЭСР, МВФ", ser("cpi_yoy", "#7D2B33")) + "</div><div>" + fig("Ключевая ставка, %", "центральный банк", ser("policy_rate", "#1E2A44")) + "</div><div>" +
-      fig("Доходность 10 лет, %", "центральный банк, ОЭСР", ser("y10", "#2B4369")) + "</div><div>" + fig("Безработица, %", "национальная статистика, ОЭСР", ser("unemp", "#B07A1E")) + "</div></div>" + (s.gdp_yoy ? fig("Рост ВВП, % г/г", "национальная статистика, ОЭСР, МВФ", ser("gdp_yoy", "#2D5A3F")) : "");
-  };
   // ---------- карточка страны: расширенная
   var WGI = { wgi_cc: "Контроль коррупции", wgi_ge: "Эффективность власти", wgi_pv: "Политическая стабильность", wgi_rl: "Верховенство права" };
   var RISK = { dep: ["низкий", "Проценты известны заранее; главный риск — банк и курс валюты", 0], bond: ["умеренный", "Цена облигации колеблется при смене ставок; до погашения доход известен", 0], eq: ["высокий", "Цены акций могут сильно падать; доход — рост и дивиденды", 1], fx: ["высокий", "Только курс валюты, процентов нет", 1] };
@@ -205,28 +189,23 @@
   }
   var USI = { ch: [{ k: "dep", n: "Вклады и фонды денежного рынка США", how: "банк, брокерский счёт или фонд коротких трежерис", now: null }, { k: "bond", n: "Гособлигации США 10 лет", how: "напрямую или через фонд облигаций", now: null }, { k: "eq", n: "Акции США (широкий рынок)", how: "фонд на индекс S&P 500 или отдельные акции", now: null }, { k: "fx", n: "Доллар как валюта счёта", how: "наличные и счёт в долларах", now: null }],
     funds: [{ t: "SPY", n: "Широкий рынок акций США (индекс S&P 500)", role: "рискованная часть: ядро акций" }, { t: "LQD", n: "Корпоративные облигации США надёжного рейтинга", role: "промежуточный риск: доход выше трежерис, зависит от экономики" }, { t: "HYG", n: "Высокодоходные корпоративные облигации США", role: "рискованная часть: высокий купон, риск дефолтов" }, { t: "IEF", n: "Трежерис США 7–10 лет", role: "консервативная часть: чувствителен к ставкам" }, { t: "SHV", n: "Короткие трежерис США", role: "консервативная часть модели: деньги с минимальным колебанием" }], adr: [], local: [] };
-  function riskTags(c) {
-    var P = c.pass || {}, fi = c.fiscal || {}, up = [], dn = [], gd = fi.gov_debt && fi.gov_debt.now, ca = fi.ca_gdp && fi.ca_gdp.now, rl = P.wgi_rl && P.wgi_rl.v;
-    if (c.phase === "Стагфляция") dn.push("стагфляция: цены растут быстро, а рост слабый"); if (c.phase === "Подъём") up.push("фаза «Подъём»: рост без перегрева цен");
-    if (c.real_rate != null && c.real_rate < 0) dn.push("реальная ставка отрицательная: деньги в местной валюте дешевеют"); if (c.real_rate != null && c.real_rate > 1.5) up.push("реальная ставка заметно положительная: вклад защищён от инфляции");
-    if (c.cpi_gap != null && c.cpi_gap > 2) dn.push("инфляция заметно выше цели центробанка"); if (c.cpi_gap != null && c.cpi_gap < 0.5 && c.cpi_gap > -1) up.push("инфляция близко к цели");
-    if (gd != null && gd > 90) dn.push("высокий госдолг"); if (gd != null && gd < 40) up.push("низкий госдолг");
-    if (ca != null && ca < -3) dn.push("дефицит текущих операций: зависимость от внешних денег"); if (ca != null && ca > 2) up.push("профицит текущих операций");
-    if (rl != null && rl < 0) dn.push("слабое верховенство права"); if (rl != null && rl > 1) up.push("сильное верховенство права");
-    if (c.inst && c.inst.note) dn.push("ограничен доступ иностранных инвесторов (санкции)");
-    var sc = dn.length - up.length - (c.inst && c.inst.note ? -1 : 0), lab = sc >= 2 ? "повышенный" : sc >= 0 ? "средний" : "умеренный";
-    return { lab: lab, up: up, dn: dn, col: sc >= 2 ? "var(--red)" : sc >= 0 ? "#B07A1E" : "#2D5A3F" };
+  var RC = { eq: "#C8392E", bond: "#2B4369", dep: "#2D5A3F", usd: "#B07A1E" };
+  var SC = [["слабо", "#A4332B"], ["средне", "#B07A1E"], ["хорошо", "#2D5A3F"]];
+  var chips = function (c) { return '<div class="chips">' + (c.sc || []).map(function (x) { var k = x.s == null ? ["нет данных", "#555"] : SC[x.s]; return '<div class="chip" style="--k:' + k[1] + '"><span>' + esc(x.n) + "</span><b>" + k[0] + "</b></div>"; }).join("") + "</div>"; };
+  var list = function (a, empty) { return a.length ? "<ul class=key>" + a.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : '<p class="sm">' + empty + "</p>"; };
+  function ratioBlock(c) {
+    var R = c.ratio; if (!R) return '<div class="box">Данных по этой стране недостаточно, чтобы показать модельное соотношение.</div>';
+    var h = '<div class="fig"><div class="figt"><b>Модельное соотношение для рынка страны</b></div><div class="ratio">' + R.map(function (x) { return '<div style="width:' + x.p + "%;background:" + RC[x.k] + '">' + (x.p >= 10 ? x.p + " %" : "") + "</div>"; }).join("") + "</div>" +
+      '<table><thead><tr><th>Часть</th><th class=n>Доля, %</th><th>Почему так</th></tr></thead><tbody>' + R.map(function (x) { return '<tr><td><i class="dot" style="background:' + RC[x.k] + '"></i><b>' + esc(x.n) + "</b></td><td class=n><b>" + x.p + "</b></td><td>" + x.why.map(function (w) { return '<div class="sm">' + esc(w) + "</div>"; }).join("") + "</td></tr>"; }).join("") + "</tbody></table>" +
+      '<div class="figs">Модель Атласа, одинаковая для всех читателей: не персональная инвестиционная рекомендация. Правила опираются на сегодняшние данные и на истории не проверялись.</div></div>';
+    if (c.inst && c.inst.note) h += '<div class="box">Доступ иностранных инвесторов ограничен: соотношение описывает рынок для тех, кому он открыт.</div>';
+    return h;
   }
-  function instBlock(c) {
-    var I = c.inst; if (c.c === "US" && (!I || !(I.ch || []).length)) { I = JSON.parse(JSON.stringify(USI)); var sp = c.spark || {}; I.ch[0].now = c.policy_rate; I.ch[0].u = "% годовых (ключевая ставка)"; I.ch[1].now = c.y10; I.ch[1].u = "% доходность"; }
-    var PF = C.portfolio || {}; if (!I || !(I.ch || []).length) return "";
-    var safe = PF.safe, risky = safe != null ? Math.round((100 - safe) * 10) / 10 : null, row = (PF.rows || []).filter(function (r) { return r.c === c.c; })[0];
-    var h = "<h2>Структура вложений: рискованная и консервативная части</h2>" + '<div class="lead">Информационная модель Атласа, а не рекомендация купить или продать: показывает, как делится портфель и через какие инструменты доступен рынок страны.</div>';
-    if (risky != null) h += '<div class="fig"><div class="figt"><b>Модельный портфель Атласа: доли частей</b></div><div style="display:flex;height:34px;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 1px #ffffff22"><div style="width:' + risky + '%;background:var(--red);display:grid;place-items:center;color:#fff;font:600 13px var(--sans)">Рискованная часть · ' + f1(risky) + ' %</div><div style="width:' + safe + '%;background:#2B4369;display:grid;place-items:center;color:#fff;font:600 13px var(--sans)">Консервативная · ' + f1(safe) + ' %</div></div><div class="figs">' + (row ? esc(c.n) + " в модели: " + f1(row.w) + " % всего портфеля (внутри рискованной части " + f1(row.w / risky * 100) + " %)." : esc(c.n) + " в модельный портфель не входит: страна не проходит отбор по данным и доступности инструментов.") + " Консервативная часть — короткие облигации и вклады, общая для всех стран.</div></div>";
-    var rk = riskTags(c);
-    h += '<div class="fig"><div class="figt"><b>Профиль риска страны: <span style="color:' + rk.col + '">' + rk.lab + "</span></b></div>" + '<div class="grid g2"><div><div class="rgt">Что повышает риск</div>' + (rk.dn.length ? "<ul class=key>" + rk.dn.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : '<p class="sm">Явных факторов не выделено</p>') + '</div><div><div class="rgt">Что снижает риск</div>' + (rk.up.length ? "<ul class=key>" + rk.up.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : '<p class="sm">Явных факторов не выделено</p>') + '</div></div><div class="figs">Описательная оценка по официальным данным карточки; это не прогноз и не совет.</div></div>';
-    var rows = I.ch.map(function (x) { var r = RISK[x.k] || ["", "", 0]; return "<tr><td>" + esc(x.n) + '</td><td><span class="pill" style="background:' + (r[2] ? "var(--red)" : "#2B4369") + '">' + (r[2] ? "рискованный" : "консервативный") + ", риск " + r[0] + "</span></td><td>" + esc(x.how || "") + "<br><span class=sm>" + r[1] + "</span></td><td class=n>" + (x.now != null ? f1(x.now, x.k === "fx" ? 2 : 2) + " " + esc(x.u || "") : "—") + "</td></tr>"; }).join("");
-    h += "<table><thead><tr><th>Способ</th><th>Тип</th><th>Как получить</th><th class=n>Сейчас</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  function instList(c) {
+    var I = c.inst; if (c.c === "US" && (!I || !(I.ch || []).length)) { I = JSON.parse(JSON.stringify(USI)); I.ch[0].now = c.policy_rate; I.ch[0].u = "% годовых (ключевая ставка)"; I.ch[1].now = c.y10; I.ch[1].u = "% доходность"; }
+    if (!I || !(I.ch || []).length) return '<div class="box">Данных о способах вложения нет.</div>';
+    var rows = I.ch.map(function (x) { var r = RISK[x.k] || ["", "", 0]; return "<tr><td>" + esc(x.n) + '</td><td><span class="pill" style="background:' + (r[2] ? "var(--red)" : "#2B4369") + '">' + (r[2] ? "рискованный" : "консервативный") + ", риск " + r[0] + "</span></td><td>" + esc(x.how || "") + "<br><span class=sm>" + r[1] + "</span></td><td class=n>" + (x.now != null ? f1(x.now, 2) + " " + esc(x.u || "") : "—") + "</td></tr>"; }).join("");
+    var h = "<h3>Способы вложиться</h3><table><thead><tr><th>Способ</th><th>Тип</th><th>Как получить</th><th class=n>Сейчас</th></tr></thead><tbody>" + rows + "</tbody></table>";
     var li = function (a) { return "<li>" + a + "</li>"; };
     var fl = (I.funds || []).map(function (x) { return li("<b>" + esc(x.t) + "</b> — " + esc(x.n) + (x.role ? ". Роль: " + esc(x.role) : "")); }).concat((I.adr || []).map(function (x) { return li("<b>" + esc(x.t) + "</b> — " + esc(x.n) + " (расписка на бирже США)"); }));
     if (fl.length) h += "<h3>Фонды и расписки, через которые доступен рынок</h3><ul class=key>" + fl.join("") + "</ul>";
@@ -234,34 +213,56 @@
     if (I.note) h += '<div class="box">' + esc(typeof I.note === "string" ? I.note : (I.note.text || I.note.note || "")) + "</div>";
     return h;
   }
-  function countryExtra(c) {
-    var P = c.pass || {}, h = instBlock(c) + mpBlock(c) + moneyBlock(c), s = c.spark || {}, fi = c.fiscal || {};
-    var ser = function (k, col, d) { return s[k] ? line([{ n: k, c: col, pts: recent(s[k], 4) }], { h: 170, w: 520, d: d }) : ""; };
-    if (P.pop) {
-      h += "<h2>Население и рынок труда</h2>" + '<div class="bns"><div class="bn"><b>' + f1(P.pop.v / 1e6, 1) + '</b><span>население, млн (место ' + (P.pop.r || "—") + " из " + (P.pop.of || "—") + ')</span></div>' +
-        (P.pop_65 ? '<div class="bn"><b>' + f1(P.pop_65.v) + '</b><span>доля старше 65 лет, % (10 лет назад ' + f1(P.pop_65.v10) + ")</span></div>" : "") +
-        (P.pop_dep ? '<div class="bn"><b>' + f1(P.pop_dep.v, 0) + '</b><span>иждивенцев на 100 человек рабочего возраста</span></div>' : "") +
-        (P.pop_g ? '<div class="bn"><b>' + f1(P.pop_g.v, 2, 1) + '</b><span>прирост населения за год, %</span></div>' : "") + "</div>" +
-        (P.pop_wa_f ? '<p class="sm">Доля населения рабочего возраста: сейчас ' + f1(P.pop_wa && P.pop_wa.v) + " %, к 2035 году — " + f1(P.pop_wa_f.y2035) + " %" + (P.pop_wa_f.y2050 != null ? ", к 2050 — " + f1(P.pop_wa_f.y2050) + " %" : "") + " (прогноз ООН).</p>" : "");
-    }
-    var wg = Object.keys(WGI).filter(function (k) { return P[k]; });
-    if (wg.length) h += "<h2>Качество управления</h2>" + fig("Индексы управления Всемирного банка (от −2,5 до +2,5)", "Всемирный банк (WGI)", bars(wg.map(function (k) { return [WGI[k] + (P[k].r ? " (место " + P[k].r + "/" + P[k].of + ")" : ""), P[k].v, P[k].v >= 0 ? "#2D5A3F" : "#7D2B33"]; }), { L: 250, fmt: function (v) { return f1(v, 2, 1); } }));
-    var ex = ["x_fuel", "x_metal", "x_food", "m_fuel"].filter(function (k) { return P[k]; }), XN = { x_fuel: "Экспорт топлива, % экспорта", x_metal: "Экспорт металлов и руд, % экспорта", x_food: "Экспорт продовольствия, % экспорта", m_fuel: "Импорт топлива, % импорта" };
-    if (ex.length) h += "<h2>Структура торговли</h2>" + fig("Сырьевая зависимость, %", "Всемирный банк, ООН (Comtrade)", bars(ex.map(function (k) { return [XN[k], P[k].v, "#2B4369"]; }), { L: 240 }));
-    var ch = "";
-    if (c.profit && c.profit.pts && c.profit.pts.length) ch += "<div>" + fig("Прибыль компаний, % г/г" + (c.profit.r ? " (место " + c.profit.r + " из " + c.profit.of + ")" : ""), "национальная статистика", line([{ n: "прибыль", c: "#2D5A3F", pts: c.profit.pts }], { h: 170, w: 520, zero: true })) + "</div>";
-    if (fi.gov_debt_hist) ch += "<div>" + fig("Государственный долг, % ВВП", "МВФ (World Economic Outlook)", line([{ n: "долг", c: "#7D2B33", pts: fi.gov_debt_hist.map(function (p) { return [String(p[0]), p[1]]; }) }], { h: 170, w: 520, d: 0 })) + "</div>";
-    if (s.ip) ch += "<div>" + fig("Промышленное производство, % г/г", "национальная статистика, ОЭСР", ser("ip", "#1E2A44")) + "</div>";
-    if (s.esi) ch += "<div>" + fig("Экономические настроения (ESI)", "Европейская комиссия", ser("esi", "#B07A1E")) + "</div>";
-    if (s.biz) ch += "<div>" + fig("Деловая активность (опрос бизнеса)", "национальные опросы", ser("biz", "#B07A1E")) + "</div>";
-    if (s.bci_ix) ch += "<div>" + fig("Доверие бизнеса (BCI)", "ОЭСР", ser("bci_ix", "#2B4369")) + "</div>";
-    if (ch) h += '<h2>Ещё показатели</h2><div class="grid g2">' + ch + "</div>";
-    if ((c.similar || []).length) h += "<h2>Похожие страны</h2><div class=\"sm\">По набору макропоказателей; чем меньше расстояние, тем ближе.</div><p>" + c.similar.map(function (x) { return cmap[x.c] ? '<a class="pill" style="background:#2B4369;margin-right:6px;text-decoration:none" href="#/country/' + x.c + '">' + esc(cmap[x.c].n) + "</a>" : ""; }).join("") + "</p>";
-    if ((c.clusters || []).length) h += '<p class="sm">Группы: ' + c.clusters.map(esc).join(", ") + ".</p>";
-    return h;
+  // таблица «сейчас / полгода назад / место»
+  function keyTable(c) {
+    var rk = function (k) { var a = C.countries.filter(function (x) { return x.c !== "EA" && x[k] != null; }).sort(function (x, y) { return y[k] - x[k]; }), i = a.findIndex(function (x) { return x.c === c.c; }); return i < 0 ? "—" : (i + 1) + " из " + a.length; };
+    var M = [["cpi_yoy", "Инфляция, % г/г", 1, "cpi_yoy_ch6"], ["policy_rate", "Ключевая ставка, %", 2, "policy_rate_ch6"], ["real_rate", "Реальная ставка, п.п.", 1], ["y10", "Доходность 10 лет, %", 2, "y10_ch6"], ["unemp", "Безработица, %", 1, "unemp_ch6"], ["gdp_yoy", "Рост ВВП, % г/г", 1]];
+    return '<table><thead><tr><th>Показатель</th><th class=n>Сейчас</th><th class=n>Полгода назад</th><th class=n>Место (от большего)</th><th class=n>Дата</th></tr></thead><tbody>' + M.map(function (m) { var v = c[m[0]], ch = m[3] ? c[m[3]] : null, d = c[m[0] + "_d"]; return "<tr><td><b>" + m[1] + "</b></td><td class=n><b>" + f1(v, m[2]) + "</b></td><td class=n>" + (v != null && ch != null ? f1(v - ch, m[2]) : "—") + "</td><td class=n>" + rk(m[0]) + "</td><td class=n>" + (d ? ml(d.slice(0, 7)) : "—") + "</td></tr>"; }).join("") + "</tbody></table>";
   }
-  var _c0 = V.country;
-  V.country = function (code) { var c = cmap[code]; if (!c) return _c0(code); var h = _c0(code); h = h.replace('<div class="bns">', '<div class="acts">' + star("c:" + code) + ' <a class="fav" href="#/compare/' + code + '">⇄ Сравнить</a> <a class="fav" onclick="window.print()">⎙ Печать / PDF</a></div><div class="bns">'); return h + countryExtra(c); };
+  var CT = [["", "Вывод"], ["economy", "Экономика"], ["money", "Деньги и ставки"], ["budget", "Госфинансы и торговля"], ["people", "Люди и управление"], ["invest", "Вложения"]];
+  V.country = function (code, tab) {
+    var c = cmap[code]; if (!c) return "<h1>Страна не найдена</h1>"; tab = tab || "";
+    var s = c.spark || {}, fi = c.fiscal || {}, P = c.pass || {};
+    var chart = function (k, t, src, col, zero) { return s[k] ? "<div>" + fig(t, src, line([{ n: k, c: col, pts: recent(s[k], 4) }], { h: 180, w: 520, zero: zero })) + "</div>" : ""; };
+    var grid = function (x) { return x ? '<div class="grid g2">' + x + "</div>" : '<div class="box">По этому разделу официальных данных нет.</div>'; };
+    var h = '<div class="chero" style="--pc:' + (PC[c.phase] || "#2B4369") + '"><a href="#/countries" class="sm">← Все страны</a><h1>' + esc(c.n) + "</h1><div>" + pill(c.phase) + ' <span class="sm">стадия: ' + esc(c.stage || "—") + " · " + esc(c.region) + "</span></div></div>" +
+      '<div class="acts">' + star("c:" + code) + ' <a class="fav" href="#/compare/' + code + '">⇄ Сравнить</a> <a class="fav" onclick="window.print()">⎙ Печать / PDF</a></div>' +
+      '<div class="ptabs">' + CT.map(function (t) { return '<a href="#/country/' + code + (t[0] ? "/" + t[0] : "") + '" class="' + (t[0] === tab ? "on" : "") + '">' + t[1] + "</a>"; }).join("") + "</div>";
+    if (tab === "economy") {
+      h += grid(chart("gdp_yoy", "Рост ВВП, % г/г", "национальная статистика, ОЭСР, МВФ", "#2D5A3F", true) + chart("cpi_yoy", "Инфляция, % г/г", "национальная статистика, ОЭСР, МВФ", "#C8392E") + chart("unemp", "Безработица, %", "национальная статистика, ОЭСР", "#B07A1E") + chart("ip", "Промышленное производство, % г/г", "национальная статистика, ОЭСР", "#4a6fa5", true) +
+        chart("esi", "Экономические настроения (ESI)", "Европейская комиссия", "#B07A1E") + chart("biz", "Деловая активность (опрос бизнеса)", "национальные опросы", "#B07A1E") + chart("bci_ix", "Доверие бизнеса (BCI)", "ОЭСР", "#4a6fa5") +
+        (c.profit && c.profit.pts && c.profit.pts.length ? "<div>" + fig("Прибыль компаний, % г/г", "национальная статистика", line([{ n: "прибыль", c: "#2D5A3F", pts: c.profit.pts }], { h: 180, w: 520, zero: true })) + "</div>" : ""));
+    } else if (tab === "money") {
+      h += grid(chart("policy_rate", "Ключевая ставка, %", "центральный банк", "#4a6fa5") + chart("y10", "Доходность 10 лет, %", "центральный банк, ОЭСР", "#C8392E")) + mpBlock(c) + moneyBlock(c);
+    } else if (tab === "budget") {
+      var fr = [["gov_debt", "Государственный долг, % ВВП"], ["gov_balance", "Баланс бюджета, % ВВП"], ["ca_gdp", "Счёт текущих операций, % ВВП"]].filter(function (k) { return fi[k[0]] && fi[k[0]].now != null; });
+      if (fr.length) h += '<table><thead><tr><th>Показатель</th><th class=n>Сейчас</th><th class=n>Прогноз МВФ через 2 года</th></tr></thead><tbody>' + fr.map(function (k) { return "<tr><td><b>" + k[1] + "</b></td><td class=n><b>" + f1(fi[k[0]].now) + "</b></td><td class=n>" + f1(fi[k[0]].y2) + "</td></tr>"; }).join("") + "</tbody></table>";
+      if (fi.gov_debt_hist) h += fig("Государственный долг, % ВВП", "МВФ (World Economic Outlook)", line([{ n: "долг", c: "#C8392E", pts: fi.gov_debt_hist.map(function (p) { return [String(p[0]), p[1]]; }) }], { h: 200, w: 640, d: 0 }));
+      var ex = ["x_fuel", "x_metal", "x_food", "m_fuel"].filter(function (k) { return P[k]; }), XN = { x_fuel: "Экспорт топлива, % экспорта", x_metal: "Экспорт металлов и руд, % экспорта", x_food: "Экспорт продовольствия, % экспорта", m_fuel: "Импорт топлива, % импорта" };
+      if (ex.length) h += fig("Сырьевая зависимость, %", "Всемирный банк, ООН (Comtrade)", bars(ex.map(function (k) { return [XN[k], P[k].v, "#4a6fa5"]; }), { L: 240 }));
+      if (!fr.length && !ex.length) h += '<div class="box">По этому разделу официальных данных нет.</div>';
+    } else if (tab === "people") {
+      if (P.pop) h += '<div class="bns"><div class="bn"><b>' + f1(P.pop.v / 1e6, 1) + '</b><span>население, млн (место ' + (P.pop.r || "—") + " из " + (P.pop.of || "—") + ")</span></div>" + (P.pop_65 ? '<div class="bn"><b>' + f1(P.pop_65.v) + '</b><span>доля старше 65 лет, % (10 лет назад ' + f1(P.pop_65.v10) + ")</span></div>" : "") + (P.pop_dep ? '<div class="bn"><b>' + f1(P.pop_dep.v, 0) + '</b><span>иждивенцев на 100 человек рабочего возраста</span></div>' : "") + (P.pop_g ? '<div class="bn"><b>' + f1(P.pop_g.v, 2, 1) + '</b><span>прирост населения за год, %</span></div>' : "") + "</div>";
+      if (P.pop_wa_f) h += '<p class="sm">Доля населения рабочего возраста: сейчас ' + f1(P.pop_wa && P.pop_wa.v) + " %, к 2035 году — " + f1(P.pop_wa_f.y2035) + " %" + (P.pop_wa_f.y2050 != null ? ", к 2050 — " + f1(P.pop_wa_f.y2050) + " %" : "") + " (прогноз ООН).</p>";
+      var wg = Object.keys(WGI).filter(function (k) { return P[k]; });
+      if (wg.length) h += fig("Индексы управления Всемирного банка (от −2,5 до +2,5)", "Всемирный банк (WGI)", bars(wg.map(function (k) { return [WGI[k] + (P[k].r ? " (место " + P[k].r + "/" + P[k].of + ")" : ""), P[k].v, P[k].v >= 0 ? "#2D5A3F" : "#A4332B"]; }), { L: 250, fmt: function (v) { return f1(v, 2, 1); } }));
+      if (!P.pop && !wg.length) h += '<div class="box">По этому разделу официальных данных нет.</div>';
+    } else if (tab === "invest") {
+      var PF = C.portfolio || {}, row = (PF.rows || []).filter(function (r) { return r.c === c.c; })[0];
+      h += ratioBlock(c) + '<p class="sm">' + (row ? "Доля страны в мировом модельном портфеле Атласа: " + f1(row.w) + " %." : "В мировой модельный портфель Атласа страна не входит.") + "</p>" + instList(c);
+    } else {
+      var rk = c.risk || { lab: "—", up: [], dn: [] }, chg = C.chg || {}, mine = [];
+      (chg.phase || []).forEach(function (x) { if (x.c === code) mine.push("Сменилась фаза цикла"); });
+      (chg.rate || []).forEach(function (x) { if (x.c === code) mine.push("Ключевая ставка: " + f1(x.a, 2) + " → " + f1(x.b, 2)); });
+      (chg.cpi || []).forEach(function (x) { if (x.c === code) mine.push("Инфляция: " + f1(x.a) + " → " + f1(x.b)); });
+      h += '<div class="verdict">' + (c.verdict || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" + chips(c) +
+        (mine.length ? "<h3>Что изменилось с прошлого выпуска</h3>" + list(mine, "") : "") + "<h3>Главные показатели</h3>" + keyTable(c) +
+        '<div class="fig"><div class="figt"><b>Профиль риска: ' + esc(rk.lab) + '</b></div><div class="grid g2"><div><div class="rgt">Что повышает риск</div>' + list(rk.up, "Явных факторов не выделено") + '</div><div><div class="rgt">Что снижает риск</div>' + list(rk.dn, "Явных факторов не выделено") + '</div></div><div class="figs">Описательная оценка по официальным данным; это не прогноз и не совет.</div></div>' +
+        (c.ratio ? ratioBlock(c) : "");
+      if ((c.similar || []).length) h += "<h3>Похожие страны</h3><p>" + c.similar.map(function (x) { return cmap[x.c] ? '<a class="pill" style="background:#2B4369;margin-right:6px;text-decoration:none" href="#/country/' + x.c + '">' + esc(cmap[x.c].n) + "</a>" : ""; }).join("") + "</p>";
+    }
+    return h;
+  };
 
   // ---------- сравнение стран
   var CC = ["#D6201F", "#2B4369", "#B07A1E", "#2D5A3F"];
@@ -285,17 +286,41 @@
 
   // ---------- компания
   var med = function (a) { a = a.filter(function (x) { return x != null && !isNaN(x); }).sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : null; };
-  V.company = function (t) {
-    var c = C.companies.filter(function (x) { return x.t === t; })[0]; if (!c) return "<h1>Компания не найдена</h1>";
-    var ind = C.companies.filter(function (x) { return x.industry === c.industry; }), sec = C.companies.filter(function (x) { return x.sector === c.sector; });
+  var CO = [["", "Вывод"], ["years", "По годам"], ["quarters", "По кварталам"], ["peers", "Против отрасли"]];
+  V.company = function (t, tab) {
+    var c = C.companies.filter(function (x) { return x.t === t; })[0]; if (!c) return "<h1>Компания не найдена</h1>"; tab = tab || "";
+    var ind = C.companies.filter(function (x) { return x.industry === c.industry; }), sec = C.companies.filter(function (x) { return x.sector === c.sector; }), H = c.h || { y: [], q: [] };
     var rk = function (k) { var a = ind.filter(function (x) { return x[k] != null; }).sort(function (x, y) { return y[k] - x[k]; }), i = a.findIndex(function (x) { return x.t === t; }); return i < 0 ? "—" : (i + 1) + " из " + a.length; };
-    var cmp = function (k, tt, d, zero) { var m1 = med(ind.map(function (x) { return x[k]; })), m2 = med(sec.map(function (x) { return x[k]; })); return fig(tt, "отчётность компаний (SEC); расчёты Атласа", bars([[c.t, c[k], "#D6201F"], ["Медиана отрасли", m1, "#2B4369"], ["Медиана сектора", m2, "#6b7a99"]].filter(function (x) { return x[1] != null; }), { w: 430, L: 120, fmt: function (v) { return f1(v, d, zero); } })); };
-    var peers = ind.slice().sort(function (x, y) { return (y.g || -999) - (x.g || -999); }).slice(0, 15);
-    return '<a href="#/us" class="sm">← США: отрасли и компании</a><div class="chero" style="--pc:#1E2A44"><div class="kick" style="color:#fff">' + esc(c.sector || "") + "</div><h1>" + esc(c.n) + " (" + esc(c.t) + ')</h1><div class="sm">' + esc(c.industry || "") + " · компаний в отрасли: " + ind.length + "</div></div>" +
-      '<div class="acts">' + star("t:" + t) + '</div><div class="bns"><div class="bn"><b>' + f1(c.g, 1, 1) + '</b><span>выручка, % г/г (место в отрасли ' + rk("g") + ')</span></div><div class="bn"><b>' + f1(c.margin) + '</b><span>операционная маржа, % (место ' + rk("margin") + ')</span></div><div class="bn"><b>' + f1(c.dm, 1, 1) + '</b><span>изменение маржи за год, п.п.</span></div><div class="bn"><b>' + f1(c.roic) + '</b><span>ROIC, %</span></div></div>' +
-      '<div class="grid g2"><div>' + cmp("g", "Рост выручки, % г/г", 1, 1) + "</div><div>" + cmp("margin", "Операционная маржа, %", 1) + "</div><div>" + cmp("dm", "Изменение маржи, п.п.", 1, 1) + "</div><div>" + cmp("de", "Долг / капитал", 2) + "</div></div>" +
-      (c.loss ? '<div class="box">У компании отрицательная прибыль в последней отчётности.</div>' : "") +
-      "<h2>Компании той же отрасли</h2><table><tr><th>Тикер</th><th>Компания</th><th class=\"n\">Выручка, % г/г</th><th class=\"n\">Маржа, %</th><th class=\"n\">Δ маржи, п.п.</th><th class=\"n\">ROIC, %</th></tr>" + peers.map(function (x) { return "<tr" + (x.t === t ? ' style="outline:2px solid var(--red)"' : "") + '><td><a href="#/company/' + esc(x.t) + '"><b>' + esc(x.t) + "</b></a></td><td>" + esc(x.n) + '</td><td class="n">' + f1(x.g, 1, 1) + '</td><td class="n">' + f1(x.margin) + '</td><td class="n">' + f1(x.dm, 1, 1) + '</td><td class="n">' + f1(x.roic) + "</td></tr>"; }).join("") + '</table><div class="note">Описание отчётности, а не рекомендация покупать или продавать.</div>';
+    var mm = function (v) { return v == null ? "—" : Math.round(v).toLocaleString("ru-RU").replace(/\s/g, " "); };
+    var h = '<a href="#/us" class="sm">← США: отрасли и компании</a><div class="chero" style="--pc:#1E2A44"><div class="kick" style="color:#fff">' + esc(c.sector || "") + "</div><h1>" + esc(c.n) + " (" + esc(c.t) + ')</h1><div class="sm">' + esc(c.industry || "") + " · компаний в отрасли: " + ind.length + "</div></div>" +
+      '<div class="acts">' + star("t:" + t) + ' <a class="fav" onclick="window.print()">⎙ Печать / PDF</a></div><div class="ptabs">' + CO.map(function (x) { return '<a href="#/company/' + encodeURIComponent(t) + (x[0] ? "/" + x[0] : "") + '" class="' + (x[0] === tab ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + "</div>";
+    var money = '<div class="note">Суммы в миллионах валюты отчёта: ' + esc(H.ccy || "—") + ". Источник: отчётность компании в SEC. Описание отчётности, а не рекомендация.</div>";
+    var cmp = function (k, tt, d, zero) { var m1 = med(ind.map(function (x) { return x[k]; })), m2 = med(sec.map(function (x) { return x[k]; })); return fig(tt, "отчётность компаний (SEC); расчёты Атласа", bars([[c.t, c[k], "#C8392E"], ["Медиана отрасли", m1, "#4a6fa5"], ["Медиана сектора", m2, "#6b7a99"]].filter(function (x) { return x[1] != null; }), { w: 430, L: 120, fmt: function (v) { return f1(v, d, zero); } })); };
+    if (tab === "years") {
+      if (!H.y.length) return h + '<div class="box">Годовой отчётности в базе нет.</div>';
+      var ser = function (i, n, col) { return fig(n + ", млрд", "SEC", line([{ n: n, c: col, pts: H.y.map(function (r) { return [r[0].slice(0, 4), r[i] == null ? null : r[i] / 1000]; }) }], { h: 180, w: 520, d: 1, zero: true })); };
+      h += '<div class="grid g2"><div>' + ser(1, "Выручка", "#4a6fa5") + "</div><div>" + ser(2, "Чистая прибыль", "#2D5A3F") + "</div><div>" + ser(3, "Свободный денежный поток", "#B07A1E") + "</div><div>" + ser(4, "Долг", "#C8392E") + "</div></div>" +
+        '<table><thead><tr><th>Год (конец)</th><th class=n>Выручка</th><th class=n>Чистая прибыль</th><th class=n>Свободный денежный поток</th><th class=n>Долг</th><th class=n>Деньги</th><th class=n>Капитал</th></tr></thead><tbody>' + H.y.map(function (r) { return "<tr><td>" + ml(r[0]) + "</td>" + r.slice(1).map(function (v) { return "<td class=n>" + mm(v) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" + money;
+    } else if (tab === "quarters") {
+      if (!H.q.length) return h + '<div class="box">Квартальной отчётности в машиночитаемом виде нет.</div>';
+      var bn = function (x) { return x == null ? null : x / 1000; };
+      h += fig("Выручка и чистая прибыль по кварталам, млрд", "SEC", line([{ n: "Выручка", c: "#4a6fa5", pts: H.q.map(function (r) { return [r[0], bn(r[1])]; }) }, { n: "Чистая прибыль", c: "#2D5A3F", pts: H.q.map(function (r) { return [r[0], bn(r[2])]; }) }], { h: 220, w: 640, d: 1, zero: true })) +
+        '<table><thead><tr><th>Квартал (конец)</th><th class=n>Выручка</th><th class=n>Чистая прибыль</th><th class=n>Маржа по прибыли, %</th></tr></thead><tbody>' + H.q.slice().reverse().map(function (r) { return "<tr><td>" + ml(r[0]) + "</td><td class=n>" + mm(r[1]) + "</td><td class=n>" + mm(r[2]) + "</td><td class=n>" + (r[1] && r[2] != null ? f1(r[2] / r[1] * 100) : "—") + "</td></tr>"; }).join("") + "</tbody></table>" + money;
+    } else if (tab === "peers") {
+      var peers = ind.slice().sort(function (x, y) { return (y.g || -999) - (x.g || -999); }).slice(0, 15);
+      h += '<div class="grid g2"><div>' + cmp("g", "Рост выручки, % г/г", 1, 1) + "</div><div>" + cmp("margin", "Операционная маржа, %", 1) + "</div><div>" + cmp("dm", "Изменение маржи, п.п.", 1, 1) + "</div><div>" + cmp("de", "Долг / капитал", 2) + "</div></div>" +
+        '<h3>Компании той же отрасли</h3><table><tr><th>Тикер</th><th>Компания</th><th class="n">Выручка, % г/г</th><th class="n">Маржа, %</th><th class="n">Δ маржи, п.п.</th><th class="n">ROIC, %</th></tr>' + peers.map(function (x) { return "<tr" + (x.t === t ? ' style="outline:2px solid var(--red)"' : "") + '><td><a href="#/company/' + esc(x.t) + '"><b>' + esc(x.t) + "</b></a></td><td>" + esc(x.n) + '</td><td class="n">' + f1(x.g, 1, 1) + '</td><td class="n">' + f1(x.margin) + '</td><td class="n">' + f1(x.dm, 1, 1) + '</td><td class="n">' + f1(x.roic) + "</td></tr>"; }).join("") + "</table>";
+    } else {
+      var v = [], mg = med(ind.map(function (x) { return x.g; })), mr = med(ind.map(function (x) { return x.margin; }));
+      if (c.g != null && mg != null) v.push(c.g > mg ? "Выручка растёт быстрее, чем у типичной компании отрасли." : "Выручка растёт медленнее, чем у типичной компании отрасли.");
+      if (c.margin != null && mr != null) v.push(c.margin > mr ? "Операционная маржа выше отраслевой." : "Операционная маржа ниже отраслевой.");
+      if (c.loss) v.push("В последней отчётности — убыток.");
+      var q = H.q, chg = "";
+      if (q.length >= 5) { var n = q[q.length - 1], o = q[q.length - 5], gap = (+n[0].slice(0, 4) * 12 + +n[0].slice(5)) - (+o[0].slice(0, 4) * 12 + +o[0].slice(5));
+        if (gap === 12) chg = "<h3>Последний квартал против того же квартала год назад</h3><table><thead><tr><th>Показатель</th><th class=n>" + ml(o[0]) + "</th><th class=n>" + ml(n[0]) + "</th><th class=n>Изменение, %</th></tr></thead><tbody>" + [["Выручка", 1], ["Чистая прибыль", 2]].map(function (m) { var a = o[m[1]], b = n[m[1]]; return "<tr><td><b>" + m[0] + "</b></td><td class=n>" + mm(a) + "</td><td class=n>" + mm(b) + "</td><td class=n>" + (a > 0 && b != null ? f1((b / a - 1) * 100, 1, 1) : "—") + "</td></tr>"; }).join("") + "</tbody></table>"; }
+      h += '<div class="verdict">' + v.map(function (x) { return "<p>" + x + "</p>"; }).join("") + '</div><div class="bns"><div class="bn"><b>' + f1(c.g, 1, 1) + '</b><span>выручка, % г/г (место в отрасли ' + rk("g") + ')</span></div><div class="bn"><b>' + f1(c.margin) + '</b><span>операционная маржа, % (место ' + rk("margin") + ')</span></div><div class="bn"><b>' + f1(c.dm, 1, 1) + '</b><span>изменение маржи за год, п.п.</span></div><div class="bn"><b>' + f1(c.roic) + "</b><span>ROIC, %</span></div></div>" + chg + (chg ? money : "");
+    }
+    return h;
   };
 
   // ---------- избранное
@@ -335,7 +360,7 @@
     var fm = function (v) { return f1(v, 1); }, ps = (f.p || []).map(function (q) { return "<li>" + esc(q[0]) + " — <b>" + q[1] + " %</b></li>"; }).join("");
     return '<div class="card fanc"><div class="kick">через ' + f.h + " мес.</div><h3>" + esc(f.short) + '</h3><div class="sm">' + esc(f.t) + "</div>" + fanChart(f) + '<div class="lgd"><span class="lg"><i style="background:var(--ink)"></i>история и сейчас ' + fm(f.v0) + '</span><span class="lg"><i style="background:#FF6B5E"></i>самый вероятный исход ' + fm(f.v) + '</span><span class="lg"><i style="background:#FFC857"></i>8 из 10 исходов: ' + fm(f.q[1]) + " … " + fm(f.q[2]) + '</span></div><ul class="key">' + ps + "</ul></div>";
   }
-  var fcTabs = function (on) { return '<div class="tabs"><button onclick="location.hash=\'#/forecasts\'" class="' + (on === "w" ? "on" : "") + '">Мир</button><button onclick="location.hash=\'#/forecasts/us\'" class="' + (on === "us" ? "on" : "") + '">США</button></div>'; };
+  var fcTabs = function () { return ""; };   // переключатель «Мир / США» теперь в подменю
   V.forecasts = function (arg) {
     if (arg === "us") return V.fcus();
     var h = fcTabs("w") + '<h1>Прогнозы и вероятности</h1><div class="lead">Не «что будет», а «насколько это вероятно»: самый вероятный исход, диапазон «8 из 10» и шансы сценариев. Это оценки модели, а не гарантии.</div><div class="fgrid">';
@@ -377,7 +402,7 @@
   };
   V.issues = function () {
     var iss = window.ISSUES || [];
-    return '<h1>Выпуски</h1><div class="lead">Архив ежемесячных обзоров. PDF содержит полную версию с карточками всех стран.</div>' + (iss.length ? iss.map(function (i) { return '<div class="card" style="margin:8px 0"><h3>Выпуск на ' + dru(i.d) + "</h3>" + (i.pdf ? '<a href="' + i.pdf + '">Скачать PDF</a>' : "") + '</div>'; }).join("") : "<p>Пока один выпуск — текущий.</p>") + (C.pdf ? '<p><a href="issues/' + C.asof + "/" + C.pdf + '">PDF текущего выпуска</a></p>' : "");
+    return '<h1>Выпуски</h1><div class="lead">Архив ежемесячных обзоров. PDF содержит полную версию с карточками всех стран.</div>' + (iss.length ? iss.map(function (i) { return '<div class="card" style="margin:8px 0"><h3>Выпуск на ' + dru(i.d) + "</h3>" + (i.pdf ? '<a href="' + i.pdf + '">Скачать PDF</a>' : "") + '</div>'; }).join("") : "<p>Архивных выпусков пока нет.</p>") + (C.pdf ? '<p><a href="' + C.pdf + '">PDF последнего выпуска</a></p>' : "");
   };
 
   V.rates = function () {
@@ -441,22 +466,25 @@
     if ((U.prices || []).length) h += "<h2>Топливо и энергия</h2><table><thead><tr><th>Цена</th><th class=n>Сейчас</th><th class=n>За месяц, %</th><th class=n>За год, %</th></tr></thead><tbody>" + U.prices.map(function (p) { return "<tr><td><b>" + esc(p.n) + "</b>" + (p.note ? '<div class="sm">' + esc(p.note) + "</div>" : "") + "</td><td class=n><b>" + f1(p.v, 2) + "</b> " + esc(p.u || "") + "</td><td class=n>" + f1(p.m1, 1, 1) + "</td><td class=n>" + f1(p.y1, 1, 1) + "</td></tr>"; }).join("") + "</tbody></table>";
     return h + '<p class="sm">Источники: BEA, BLS, ФРС, EIA, Бюро переписи США и др.; расчёты Атласа.</p>';
   };
-  var NAV = [["#/", "Обзор"], ["#/countries", "Страны"], ["#/ranks", "Рейтинги"], ["#/forecasts", "Прогнозы"], ["#/macro", "Банки и доллар"], ["#/rates", "Ставки и жильё"], ["#/calendar", "Календарь"], ["#/us", "США: отрасли и компании"], ["#/usecon", "США: экономика"], ["#/portfolio", "Портфель"], ["#/compare", "Сравнение"], ["#/essays", "Очерки"], ["#/fav", "Избранное"], ["#/glossary", "Глоссарий"], ["#/issues", "Выпуски"]];
+  var NAV = [["Обзор", [["#/", "Главное"], ["#/calendar", "Календарь и перемены"]]], ["Страны", [["#/countries", "Все страны"], ["#/ranks", "Рейтинги"], ["#/compare", "Сравнение"], ["#/rates", "Ставки и жильё"]]],
+    ["Прогнозы", [["#/forecasts", "Мир"], ["#/forecasts/us", "Прогнозы по США"], ["#/macro", "Банки и доллар"]]], ["США", [["#/us", "Отрасли и компании"], ["#/usecon", "Экономика"]]], ["Портфель", [["#/portfolio", "Доли по странам"]]],
+    ["Материалы", [["#/essays", "Очерки"], ["#/issues", "Выпуски"], ["#/glossary", "Глоссарий"]]], ["Избранное", [["#/fav", "Моё избранное"]]]];
+  var ALIAS = { country: "#/countries", company: "#/us", essay: "#/essays" };
   function route() {
-    var h = location.hash || "#/", p = h.split("/"), r = p[1] || "", arg = p[2], html;
+    var h = location.hash || "#/", p = h.split("/"), r = p[1] || "", arg = p[2], sub = p[3], html;
     var key = r === "" ? "home" : r;
-    if (key === "country") html = V.country(arg); else if (key === "essay") html = V.essay(arg); else if (key === "compare") html = V.compare(arg); else if (key === "company") html = V.company(decodeURIComponent(arg || "")); else html = (V[key] || V.home)(arg);
-    app.innerHTML = html; window.scrollTo(0, 0);
-    $("#nav").innerHTML = NAV.map(function (n) { var on = h === n[0] || (n[0] !== "#/" && h.indexOf(n[0] + "/") === 0) || (n[0] === "#/countries" && r === "country") || (n[0] === "#/us" && r === "company") || (n[0] === "#/essays" && r === "essay"); return '<a href="' + n[0] + '" class="' + (on ? "on" : "") + '">' + n[1] + "</a>"; }).join("");
+    if (key === "country") html = V.country(arg, sub); else if (key === "essay") html = V.essay(arg); else if (key === "compare") html = V.compare(arg); else if (key === "company") html = V.company(decodeURIComponent(arg || ""), sub); else html = (V[key] || V.home)(arg);
+    app.innerHTML = html;
+    if (!(sub || (route.last && route.last[0] === r && route.last[1] === arg && (key === "country" || key === "company")))) window.scrollTo(0, 0);
+    route.last = [r, arg];
+    var cur = ALIAS[r] || (r === "forecasts" && arg === "us" ? "#/forecasts/us" : "#/" + r), grp = NAV[0];
+    NAV.forEach(function (g) { if (g[1].some(function (x) { return x[0] === cur; })) grp = g; });
+    $("#nav").innerHTML = NAV.map(function (g) { return '<a href="' + g[1][0][0] + '" class="' + (g === grp ? "on" : "") + '">' + g[0] + "</a>"; }).join("");
+    $("#sub").innerHTML = grp[1].length > 1 ? grp[1].map(function (x) { return '<a href="' + x[0] + '" class="' + (x[0] === cur ? "on" : "") + '">' + x[1] + "</a>"; }).join("") : "";
   }
   function after() {
     var et = document.getElementById("ertab"); if (et) et.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; et.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); document.getElementById("egrid").innerHTML = essayCards(C.essays.filter(function (x) { return !b.dataset.r || (EM[x.id] || [])[1] === b.dataset.r; })); };
     var pt = document.getElementById("pmt"); if (pt) pt.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; pt.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); document.getElementById("pmap").innerHTML = pmap(b.dataset.m); };
-    document.querySelectorAll(".bn b,.hk b").forEach(function (el) {
-      var m = el.textContent.match(/^(-?\d+(?:\.\d+)?)(.*)$/); if (!m) return; var to = +m[1], dec = (m[1].split(".")[1] || "").length, t0 = null;
-      function st(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 700), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec) + m[2]; if (k < 1) requestAnimationFrame(st); }
-      requestAnimationFrame(st);
-    });
   }
   var tk = [], re = C.countries.filter(function (c) { return c.c !== "EA"; });
   re.filter(function (c) { return c.cpi_yoy != null; }).sort(function (a, b) { return b.cpi_yoy - a.cpi_yoy; }).slice(0, 6).forEach(function (c) { tk.push("<span><i>▲</i> " + esc(c.n) + " инфляция " + f1(c.cpi_yoy) + " %</span>"); });
@@ -479,19 +507,13 @@
     var cs = e.target.closest("[data-csv]"); if (cs) { if (cs.dataset.csv === "countries") csv("atlas_countries_" + C.asof + ".csv", ["Страна", "Регион", "Фаза", "Стадия", "Инфляция %", "Ставка %", "Реальная ставка п.п.", "Доходность 10 лет %", "Безработица %", "Рост ВВП %", "Доля в портфеле %"], (window._cRows || C.countries).map(function (c) { return [c.n, c.region, c.phase, c.stage, c.cpi_yoy, c.policy_rate, c.real_rate, c.y10, c.unemp, c.gdp_yoy, c.w]; })); else csv("atlas_companies_" + C.asof + ".csv", ["Тикер", "Компания", "Сектор", "Отрасль", "Выручка % г/г", "Маржа %", "Δ маржи п.п.", "ROIC %", "Долг/капитал"], (window._coRows || C.companies).map(function (c) { return [c.t, c.n, c.sector, c.industry, c.g, c.margin, c.dm, c.roic, c.de]; })); return; }
     var pg = e.target.closest("[data-png]"); if (pg) { e.preventDefault(); var fg = pg.closest(".fig"), sv = fg && fg.querySelector("svg"); if (sv) svgPng(sv, "atlas_" + ((fg.querySelector(".figt") || {}).textContent || "chart").replace(/[^\wа-яА-Я]+/g, "_").slice(0, 40)); }
   });
-  function reveal() {
-    if (!("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
-    var n = 0; document.querySelectorAll("main h1,main h2,main .fig,main .card,main .bn,main .box,main table,main .jp,main .jtoc,main .tabs,main ul.key,main .cov,main .chero,main .bns,main .pm").forEach(function (el) {
-      if (el.classList.contains("rv") || el.closest(".rv")) return; el.classList.add("rv"); if (/^H[12]$/.test(el.tagName)) el.classList.add("hd"); el.style.transitionDelay = Math.min(n++ % 4, 3) * 60 + "ms"; io.observe(el); });
-  }
   var burger = document.getElementById("bg"); burger.onclick = function () { document.body.classList.toggle("nopen"); };
   document.getElementById("nav").addEventListener("click", function (e) { if (e.target.closest("a")) document.body.classList.remove("nopen"); });
   if (/[?&]embed=1/.test(location.search) && window.parent !== window) {
     var postH = function () { window.parent.postMessage({ atlas: "height", h: document.documentElement.scrollHeight }, "*"); };
     new MutationObserver(postH).observe(document.body, { childList: true, subtree: true }); window.addEventListener("load", postH); window.addEventListener("resize", postH); setInterval(postH, 1500);
   }
-  window.addEventListener("hashchange", function () { route(); after(); reveal(); setTimeout(reveal, 300); }); route(); after(); reveal(); setTimeout(reveal, 300);
+  window.addEventListener("hashchange", function () { route(); after(); }); route(); after();
 
   // ---------- поиск
   var q = $("#q"), qr = $("#qres");
