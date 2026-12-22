@@ -165,3 +165,33 @@ input[type=file]{font:13px var(--sans);color:var(--txt2)}summary{cursor:pointer;
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
 @media(max-width:820px){.ptabs{flex-wrap:nowrap;overflow:auto}}
 @media print{.ptabs,.subnav{display:none!important}.ratio{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* 22.12: ничего не накладывается и не вылезает за рамки (проверка всех экранов на 390–1300 px) */
+.ptabs{margin-top:30px}
+.grid+h2,.grid+h2.s{margin-top:56px!important}
+.bn,.card,.fc{min-width:0;overflow-wrap:anywhere}
+.bns{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.bn b{max-width:100%;overflow-wrap:anywhere;hyphens:auto;line-height:1.12}
+.tabs button,.ptabs a,.fav,.cta{max-width:100%;line-height:1.35}
+.tabs button{white-space:normal;text-align:center}
+.pt{overflow:hidden}.pt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:820px){.bns{grid-template-columns:repeat(2,minmax(0,1fr))}.bn{padding:14px 12px}.bn b{font-size:clamp(19px,6.2vw,30px)!important}.pill{white-space:normal}}
+/* 22.12: выпадающие списки в цветах темы. Запасной вариант — читаемые пункты и тёмная системная палитра */
+:root{color-scheme:dark}[data-t=light],[data-t=paper]{color-scheme:light}
+select{color:var(--ink);background-color:var(--panel);cursor:pointer}
+select option,select optgroup{background-color:var(--panel);color:var(--ink)}
+.tools select{background-color:var(--panel);max-width:100%}
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  .tools select,select{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:0;padding:10px 14px 10px 18px;border:1px solid var(--hair);border-radius:999px;font:600 13px var(--sans);line-height:1.35}
+  select:hover,select:open{border-color:var(--red)}
+  select::picker-icon{content:"";width:7px;height:7px;border:solid var(--txt2);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s var(--ease);flex:none}
+  select:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+  select::picker(select){margin-top:8px;padding:6px;background:var(--panel);color:var(--ink);border:1px solid var(--hair);border-radius:18px;box-shadow:0 24px 60px -18px #0009;max-height:min(360px,60vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+  select option{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 14px;border-radius:11px;font:500 13.5px var(--sans);background:transparent;color:var(--ink);cursor:pointer;min-height:0;outline:none}
+  select option::checkmark{order:1;content:"●";font-size:9px;color:var(--red)}
+  select option:hover,select option:focus-visible{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+  select option:checked{font-weight:700}
+}
+.pt{height:auto;min-height:70px}.pt span{white-space:normal;overflow:visible;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+p:has(>a.pill){display:flex;flex-wrap:wrap;gap:8px}p:has(>a.pill)>a.pill{margin:0!important}
+@media(max-width:820px){.pt{padding:7px 6px}.pt span{font-size:9.5px}}
