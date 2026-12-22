@@ -223,7 +223,7 @@
   function pmiBlock(c) {
     var P = c.pmi; if (!P) return "";
     var have = PMI.filter(function (m) { return P[m[0]] && P[m[0]].length; }); if (!have.length) return "";
-    return '<h2>Деловая активность (PMI)</h2><div class="lead">Опрос менеджеров по закупкам: выше 50 — активность растёт, ниже 50 — снижается.</div>' +
+    return '<h2>Деловая активность (PMI)</h2><div class="lead">Опрос менеджеров по закупкам: выше 50 — активность растёт, ниже 50 — снижается.</div>' + (c.pmi_mark === "подтверждает" || c.pmi_mark === "расходится" || c.pmi_mark === "нейтрально" ? '<div class="box">' + { "подтверждает": "Направление PMI за 3 месяца подтверждает фазу экономики.", "расходится": "Направление PMI за 3 месяца расходится с фазой экономики.", "нейтрально": "PMI за 3 месяца почти не изменился: фазу он не подтверждает и не опровергает." }[c.pmi_mark] + "</div>" : "") +
       '<table><thead><tr><th>Индекс</th><th class=n>Сейчас</th><th class=n>Месяц назад</th><th class=n>Год назад</th><th class=n>Дата</th></tr></thead><tbody>' + have.map(function (m) { var p = P[m[0]], n = p.length, v = function (i) { return n > i ? f1(p[n - 1 - i][1]) : "—"; }; return "<tr><td><b>" + m[1] + "</b></td><td class=n><b>" + v(0) + "</b></td><td class=n>" + v(1) + "</td><td class=n>" + v(12) + "</td><td class=n>" + ml(p[n - 1][0]) + "</td></tr>"; }).join("") + "</tbody></table>" +
       fig("PMI: выше 50 — рост", "S&P Global PMI", line(have.map(function (m) { return { n: m[1], c: m[2], pts: P[m[0]].slice() }; }), { h: 220, w: 640, d: 1 }));
   }
