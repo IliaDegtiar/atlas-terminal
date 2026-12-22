@@ -98,9 +98,11 @@
           var comp = check(inp.value, known);
           var rows = C.countries.filter(function (c) { return c.c !== "EA"; }).map(function (c) { return { c: c, v: comp.fn(now(c)) }; }).filter(function (x) { return x.v != null; }).sort(function (a, b) { return b.v - a.v; });
           if (!rows.length) throw new Error("ни по одной стране не хватает данных для этой формулы");
+          var miss = C.countries.filter(function (c) { return c.c !== "EA" && !rows.some(function (r) { return r.c === c; }); });
           var c = C.countries.filter(function (x) { return x.c === cc.value; })[0], h = c ? history(c, comp) : [];
           out.innerHTML = (h.length > 2 ? A.fig("Ваш индикатор: " + c.n, "расчёт по вашей формуле", A.line([{ n: "индикатор", c: "#C8392E", pts: h }], { h: 220, w: 640, d: 2 })) : '<div class="box">Для выбранной страны истории по этой формуле нет (часть переменных есть только «сейчас»).</div>') +
-            A.fig("Рейтинг стран по вашему индикатору", "расчёт по вашей формуле", A.bars(rows.map(function (x) { return [x.c.n, x.v, x.v >= 0 ? "#2D5A3F" : "#A4332B"]; }), { fmt: function (v) { return f1(v, 2); } }));
+            A.fig("Рейтинг стран по вашему индикатору", "расчёт по вашей формуле", A.bars(rows.map(function (x) { return [x.c.n, x.v, x.v >= 0 ? "#2D5A3F" : "#A4332B"]; }), { fmt: function (v) { return f1(v, 2); } })) +
+            (miss.length ? '<p class="sm"><span>Нет данных по странам:</span> ' + miss.map(function (x) { return '<a href="#/country/' + x.c + '">' + esc(x.n) + "</a>"; }).join(", ") + ".</p>" : "");
         } catch (e) { out.innerHTML = '<div class="box">' + esc(e.message) + "</div>"; }
       }
       $("#lrun").onclick = run; inp.onkeydown = function (e) { if (e.key === "Enter") run(); }; cc.onchange = run;

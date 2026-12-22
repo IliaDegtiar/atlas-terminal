@@ -8,6 +8,11 @@
   var ml = function (ym) { var p = String(ym).split("-"); return MON[+p[1] - 1] + " " + p[0].slice(2); };
   var dru = function (iso) { var p = iso.slice(0, 10).split("-"); return +p[2] + " " + ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"][+p[1] - 1] + " " + p[0]; };
   var cmap = {}; C.countries.forEach(function (c) { cmap[c.c] = c; });
+  // поиск страны: русское и английское название, код, привычные варианты; без учёта регистра и значков над буквами (Türkiye = turkiye)
+  var norm = function (x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+  var ALT = { TR: "turkey турция", CZ: "czech czechia чехия", GB: "uk britain england англия британия", US: "usa united states america америка соединенные штаты", NL: "holland голландия", KR: "korea южная корея", AE: "uae оаэ", BY: "belorussia белоруссия", MD: "moldavia молдавия", KG: "киргизия", ZA: "south africa юар", EA: "eurozone euro area еврозона" };
+  var hit = function (c, q) { var t = norm(q).trim(); return !t || c.c.toLowerCase() === t || norm(c.n + " " + (window.I18N ? I18N.en(c.n) : "") + " " + (ALT[c.c] || "")).indexOf(t) >= 0; };
+  var noData = function (list) { return list.length ? '<p class="sm"><span>Нет данных по странам:</span> ' + list.map(function (c) { return '<a href="#/country/' + c.c + '">' + esc(c.n) + "</a>"; }).join(", ") + ".</p>" : ""; };
   var REGS = ["Северная Америка", "Европа", "Россия и СНГ", "Азия и Океания", "Ближний Восток и Африка", "Латинская Америка"];
   var pill = function (p) { return '<span class="pill" style="background:' + (PC[p] || "#555") + '">' + esc(p || "—") + "</span>"; };
   $("#asof").textContent = "Данные на " + dru(C.asof) + ".";
@@ -152,7 +157,7 @@
     var cols = [{ k: "n", t: "Страна", f: function (x) { return '<a href="#/country/' + x.c + '"><b>' + esc(x.n) + "</b></a>"; } }, { k: "phase", t: "Фаза", f: function (x) { return pill(x.phase); } }, { k: "stage", t: "Стадия" },
       { k: "cpi_yoy", t: "Инфл., %", n: 1, f: function (x) { return f1(x.cpi_yoy); } }, { k: "spark", t: "3 года", f: function (x) { return spk(x); } }, { k: "policy_rate", t: "Ставка, %", n: 1, f: function (x) { return f1(x.policy_rate, 2); } }, { k: "real_rate", t: "Реальная, п.п.", n: 1, f: function (x) { return f1(x.real_rate, 1, 1); } },
       { k: "y10", t: "10 лет, %", n: 1, f: function (x) { return f1(x.y10, 2); } }, { k: "unemp", t: "Безраб., %", n: 1, f: function (x) { return f1(x.unemp); } }, { k: "gdp_yoy", t: "ВВП г/г, %", n: 1, f: function (x) { return f1(x.gdp_yoy, 1, 1); } }, { k: "w", t: "Доля портф., %", n: 1, f: function (x) { return f1(x.w); } }];
-    setTimeout(function () { var reg = $("#freg"), ph = $("#fph"), tx = $("#ftx"); function go() { var rows = C.countries.filter(function (c) { return (!reg.value || c.region === reg.value) && (!ph.value || c.phase === ph.value) && (!tx.value || c.n.toLowerCase().indexOf(tx.value.toLowerCase()) >= 0); }); window._cRows = rows; $("#ctab").innerHTML = table("ct2", cols, rows, "n", false); }
+    setTimeout(function () { var reg = $("#freg"), ph = $("#fph"), tx = $("#ftx"); function go() { var rows = C.countries.filter(function (c) { return (!reg.value || c.region === reg.value) && (!ph.value || c.phase === ph.value) && (!tx.value || hit(c, tx.value)); }); window._cRows = rows; $("#ctab").innerHTML = table("ct2", cols, rows, "n", false); }
       reg.onchange = ph.onchange = tx.oninput = go; go(); }, 0);
     return '<h1>Страны</h1><div class="lead">' + (C.countries.length - 1) + " экономик и еврозона: фаза цикла, инфляция, ставки, рынок труда, рост. Нажмите на заголовок столбца, чтобы отсортировать.</div>" +
       '<div class="tools"><select id="freg">' + regs + '</select><select id="fph">' + phs + '</select><input id="ftx" placeholder="Название страны"><button class="fav" data-csv="countries">⬇ CSV</button></div><div id="ctab"></div>';
@@ -176,15 +181,15 @@
   }
   function moneyBlock(c) {
     var M = c.money || {}, s = c.spark || {}, h = "", sl = c.y10 != null && c.policy_rate != null ? c.y10 - c.policy_rate : null;
-    var any = M.dep1y || M.mort || M.house_real || sl != null; if (!any) return "";
+    var any = M.dep || M.mort || M.house_real || sl != null; if (!any) return "";
     h += "<h2>Ставки, вклады и жильё</h2>" + '<div class="bns">';
     if (sl != null) h += '<div class="bn"><b>' + f1(sl, 2, 1) + '</b><span>наклон: доходность 10 лет минус ключевая ставка, п.п. ' + (sl < 0 ? "(кривая перевёрнута: рынок ждёт снижения ставок или спада)" : sl > 2 ? "(крутая кривая: долгие деньги дороже коротких)" : "") + "</span></div>";
-    if (M.dep1y) { var d = M.dep1y.pts[M.dep1y.pts.length - 1]; h += '<div class="bn"><b>' + f1(d[1], 2) + '</b><span>вклад до 1 года, % годовых' + (c.cpi_yoy != null ? " (с поправкой на инфляцию " + f1(d[1] - c.cpi_yoy, 1, 1) + " п.п.)" : "") + "</span></div>"; }
+    if (M.dep) { var d = M.dep.pts[M.dep.pts.length - 1]; h += '<div class="bn"><b>' + f1(d[1], 2) + '</b><span><span>вклад, % годовых</span> · <span>' + M.dep.kind + '</span>' + (c.cpi_yoy != null ? " · <span>с поправкой на инфляцию, п.п.</span>: " + f1(d[1] - c.cpi_yoy, 1, 1) : "") + "</span></div>"; }
     if (M.mort) { var m = M.mort.pts[M.mort.pts.length - 1]; h += '<div class="bn"><b>' + f1(m[1], 2) + '</b><span>ипотека, новые договоры, % годовых</span></div>'; }
     if (M.house_real) { var hy = yoy(M.house_real.pts, 4); h += '<div class="bn"><b>' + f1(hy, 1, 1) + '</b><span>реальные цены жилья за год, % (BIS)</span></div>'; }
     h += "</div>";
     var out = "";
-    if (M.dep1y || M.mort) out += fig("Вклад и ипотека, % годовых", (M.dep1y || M.mort).src || "национальные банки", line([].concat(M.dep1y ? [{ n: "Вклад до 1 года", c: "#2D5A3F", pts: M.dep1y.pts.slice(-60) }] : [], M.mort ? [{ n: "Ипотека", c: "#B07A1E", pts: M.mort.pts.slice(-60) }] : []), { h: 200, w: 520, d: 1 }));
+    if (M.dep || M.mort) out += fig("Вклад и ипотека, % годовых", (M.dep || M.mort).src || "национальные банки", line([].concat(M.dep ? [{ n: "Вклад", c: "#2D5A3F", pts: M.dep.pts.slice(-60) }] : [], M.mort ? [{ n: "Ипотека", c: "#B07A1E", pts: M.mort.pts.slice(-60) }] : []), { h: 200, w: 520, d: 1 }));
     if (M.house_real) out += fig("Реальные цены жилья, индекс", M.house_real.src || "BIS", line([{ n: "Жильё", c: "#2B4369", pts: M.house_real.pts.slice(-60) }], { h: 200, w: 520, d: 0 }));
     if (s.y10 && s.policy_rate) out += fig("Доходность 10 лет и ключевая ставка, %", "центральный банк, ОЭСР", line([{ n: "Доходность 10 лет", c: "#7D2B33", pts: recent(s.y10, 4) }, { n: "Ключевая ставка", c: "#2B4369", pts: recent(s.policy_rate, 4) }], { h: 200, w: 520, d: 1 }));
     return h + '<div class="grid g3">' + out + "</div>";
@@ -346,7 +351,7 @@
   V.ranks = function () {
     var M = [["cpi_yoy", "Инфляция, % г/г", 1], ["policy_rate", "Ключевая ставка, %", 2], ["real_rate", "Реальная ставка, п.п.", 1], ["y10", "Доходность 10 лет, %", 2], ["unemp", "Безработица, %", 1], ["gdp_yoy", "Рост ВВП, % г/г", 1], ["w", "Доля в портфеле, %", 1]];
     setTimeout(function () { var sel = $("#rm"), reg = $("#rr"); function go() { var m = M[sel.selectedIndex], d = C.countries.filter(function (c) { return c.c !== "EA" && c[m[0]] != null && (!reg.value || c.region === reg.value); }).sort(function (a, b) { return b[m[0]] - a[m[0]]; });
-      $("#rchart").innerHTML = fig(m[1], "официальные источники; расчёты Атласа", bars(d.map(function (c) { return [c.n, c[m[0]], PC[c.phase] || "#2B4369"]; }), { ref: m[0] === "cpi_yoy" ? 2 : null, fmt: function (v) { return f1(v, m[2]); } }) + '<div class="lgd">' + PH.map(function (p) { return '<span class="lg"><i style="background:' + PC[p] + '"></i>' + p + "</span>"; }).join("") + "</div>"); }
+      $("#rchart").innerHTML = fig(m[1], "официальные источники; расчёты Атласа", bars(d.map(function (c) { return [c.n, c[m[0]], PC[c.phase] || "#2B4369"]; }), { ref: m[0] === "cpi_yoy" ? 2 : null, fmt: function (v) { return f1(v, m[2]); } }) + '<div class="lgd">' + PH.map(function (p) { return '<span class="lg"><i style="background:' + PC[p] + '"></i>' + p + "</span>"; }).join("") + "</div>") + noData(C.countries.filter(function (c) { return c.c !== "EA" && c[m[0]] == null && (!reg.value || c.region === reg.value); })); }
       sel.onchange = reg.onchange = go; go(); }, 0);
     return '<h1>Рейтинги стран</h1><div class="lead">Выберите показатель и регион. Цвет столбца — фаза цикла страны.</div><div class="tools"><select id="rm">' + M.map(function (m) { return "<option>" + m[1] + "</option>"; }).join("") + '</select><select id="rr"><option value="">Все регионы</option>' + REGS.map(function (r) { return "<option>" + r + "</option>"; }).join("") + '</select></div><div id="rchart"></div>';
   };
@@ -419,11 +424,11 @@
 
   V.rates = function () {
     var L = C.countries.filter(function (c) { return c.c !== "EA" && c.y10 != null && c.policy_rate != null; }).map(function (c) { return { c: c, sl: c.y10 - c.policy_rate }; }).sort(function (a, b) { return b.sl - a.sl; });
-    var dp = C.countries.filter(function (c) { return c.money && c.money.dep1y; }).map(function (c) { var p = c.money.dep1y.pts; return { n: c.n, v: p[p.length - 1][1], r: c.cpi_yoy != null ? p[p.length - 1][1] - c.cpi_yoy : null, m: c.money.mort ? c.money.mort.pts[c.money.mort.pts.length - 1][1] : null, h: c.money.house_real ? yoy(c.money.house_real.pts, 4) : null, cc: c.c }; }).sort(function (a, b) { return (b.r == null ? -99 : b.r) - (a.r == null ? -99 : a.r); });
+    var dp = C.countries.map(function (c) { var M = c.money || {}, last = function (x) { return x ? x.pts[x.pts.length - 1][1] : null; }, v = last(M.dep); return { n: c.n, cc: c.c, v: v, kind: M.dep ? M.dep.kind : "", r: v != null && c.cpi_yoy != null ? v - c.cpi_yoy : null, m: last(M.mort), h: M.house_real ? yoy(M.house_real.pts, 4) : null }; }).sort(function (a, b) { return (b.r == null ? -999 : b.r) - (a.r == null ? -999 : a.r) || a.n.localeCompare(b.n, "ru"); });
     var h = '<span class="kick">Ставки · кривая · жильё</span><h1>Ставки, кривая доходности и жильё</h1><div class="lead">Где деньги в банке реально растут, где долгие облигации платят больше коротких и куда идут цены на жильё. Официальные данные центральных банков, ОЭСР и BIS.</div>';
-    h += fig("Наклон кривой: доходность 10 лет минус ключевая ставка, п.п.", "центральные банки, ОЭСР", bars(L.map(function (x) { return [x.c.n, x.sl, x.sl < 0 ? "#7D2B33" : "#2D5A3F"]; }), { w: 700, fmt: function (v) { return f1(v, 2, 1); } })) + '<p class="sm">Отрицательное значение — «перевёрнутая» кривая: короткие деньги дороже долгих, так бывает перед замедлением или снижением ставок.</p>';
-    h += "<h2>Вклады, ипотека и жильё по странам</h2><table><thead><tr><th>Страна</th><th class=n>Вклад до 1 года, %</th><th class=n>С поправкой на инфляцию, п.п.</th><th class=n>Ипотека, %</th><th class=n>Реальные цены жилья за год, %</th></tr></thead><tbody>" + dp.map(function (x) { return '<tr><td><a href="#/country/' + x.cc + '">' + esc(x.n) + "</a></td><td class=n>" + f1(x.v, 2) + "</td><td class=n>" + f1(x.r, 1, 1) + "</td><td class=n>" + f1(x.m, 2) + "</td><td class=n>" + f1(x.h, 1, 1) + "</td></tr>"; }).join("") + "</tbody></table>";
-    return h + '<p class="sm">Показаны страны, по которым есть официальные ряды ставок по вкладам.</p>';
+    h += fig("Наклон кривой: доходность 10 лет минус ключевая ставка, п.п.", "центральные банки, ОЭСР", bars(L.map(function (x) { return [x.c.n, x.sl, x.sl < 0 ? "#7D2B33" : "#2D5A3F"]; }), { w: 700, fmt: function (v) { return f1(v, 2, 1); } })) + noData(C.countries.filter(function (c) { return c.c !== "EA" && (c.y10 == null || c.policy_rate == null); })) + '<p class="sm">Отрицательное значение — «перевёрнутая» кривая: короткие деньги дороже долгих, так бывает перед замедлением или снижением ставок.</p>';
+    h += "<h2>Вклады, ипотека и жильё по странам</h2><table><thead><tr><th>Страна</th><th class=n>Вклад, %</th><th>Какая ставка</th><th class=n>С поправкой на инфляцию, п.п.</th><th class=n>Ипотека, %</th><th class=n>Реальные цены жилья за год, %</th></tr></thead><tbody>" + dp.map(function (x) { return '<tr><td><a href="#/country/' + x.cc + '">' + esc(x.n) + "</a></td><td class=n>" + f1(x.v, 2) + "</td><td class=sm>" + x.kind + "</td><td class=n>" + f1(x.r, 1, 1) + "</td><td class=n>" + f1(x.m, 2) + "</td><td class=n>" + f1(x.h, 1, 1) + "</td></tr>"; }).join("") + "</tbody></table>";
+    return h + '<p class="sm">Прочерк — по стране нет свежего официального ряда. Виды ставок у стран разные, поэтому сравнение между ними приблизительное.</p>';
   };
   V.calendar = function () {
     var ch = C.chg, h = '<span class="kick">Календарь · перемены</span><h1>Календарь и перемены</h1><div class="lead">Ближайшие заседания центробанков и публикации данных, а также что изменилось с прошлого выпуска.</div>';
@@ -533,11 +538,14 @@
 
   // ---------- поиск
   var q = $("#q"), qr = $("#qres");
+  window.addEventListener("hashchange", function () { qr.style.display = "none"; });
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { var f = qr.querySelector("a[href]"); if (f) { location.hash = f.getAttribute("href"); qr.style.display = "none"; q.blur(); } } });
   q.addEventListener("input", function () {
     var t = q.value.trim().toLowerCase(); if (t.length < 2) { qr.style.display = "none"; return; }
-    var a = C.countries.filter(function (c) { return c.n.toLowerCase().indexOf(t) >= 0 || c.c.toLowerCase() === t || (window.I18N ? I18N.en(c.n).toLowerCase().indexOf(t) >= 0 : false); }).slice(0, 6).map(function (c) { return '<a href="#/country/' + c.c + '">' + esc(c.n) + " <small>страна · " + esc(c.phase || "") + "</small></a>"; });
-    var b = C.companies.filter(function (c) { return (c.t || "").toLowerCase().indexOf(t) === 0 || (c.n || "").toLowerCase().indexOf(t) >= 0; }).slice(0, 8).map(function (c) { return '<a href="#/company/' + encodeURIComponent(c.t) + '">' + esc(c.t) + " — " + esc(c.n) + " <small>компания · выручка " + f1(c.g, 0, 1) + " %</small></a>"; });
+    var a = C.countries.filter(function (c) { return hit(c, t); }).slice(0, 8).map(function (c) { return '<a href="#/country/' + c.c + '">' + esc(c.n) + " <small><span>страна</span> · <span>" + esc(c.phase || "") + "</span></small></a>"; });
+    var b = C.companies.filter(function (c) { return (c.t || "").toLowerCase().indexOf(t) === 0 || (c.n || "").toLowerCase().indexOf(t) >= 0; }).slice(0, 8).map(function (c) { return '<a href="#/company/' + encodeURIComponent(c.t) + '">' + esc(c.t) + " — " + esc(c.n) + " <small><span>компания · выручка</span> " + f1(c.g, 0, 1) + " %</small></a>"; });
     qr.innerHTML = a.concat(b).join("") || '<a>Ничего не найдено</a>'; qr.style.display = "block";
+    var wide = window.innerWidth > 820; qr.style.left = wide ? q.offsetLeft + "px" : ""; qr.style.right = wide ? "auto" : ""; qr.style.top = q.offsetTop + q.offsetHeight + 8 + "px";   // список — прямо под строкой
   });
   document.addEventListener("click", function (e) { if (!qr.contains(e.target) && e.target !== q) qr.style.display = "none"; else if (qr.contains(e.target)) qr.style.display = "none"; });
 })();
