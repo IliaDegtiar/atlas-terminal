@@ -154,6 +154,7 @@ main{animation:fade .8s var(--ease)}@keyframes fade{from{opacity:0}to{opacity:1}
 
 input[type=file]{font:13px var(--sans);color:var(--txt2)}summary{cursor:pointer;font:600 13px var(--sans)}code{font-family:Consolas,monospace;color:var(--gold)}
 .tw{overflow-x:auto}.tw th{position:static}
+.pdf-en{display:none!important}html[lang=en] .pdf-en{display:inline-flex!important}html[lang=en] .has-en{display:none!important}
 /* 22.12: подвкладки, паспорта */
 .subnav{display:flex;gap:4px;padding:6px 14px 8px;overflow:auto;scrollbar-width:none;border-top:1px solid var(--line)}.subnav:empty{display:none}
 .subnav a,.ptabs a{padding:7px 13px;font:600 12px var(--sans);text-decoration:none;color:var(--txt2);white-space:nowrap;border-radius:999px}.subnav a:hover,.ptabs a:hover{color:var(--ink);background:var(--shell)}.subnav a.on{color:var(--gold)}
