@@ -194,10 +194,10 @@
   var chips = function (c) { return '<div class="chips">' + (c.sc || []).map(function (x) { var k = x.s == null ? ["нет данных", "#555"] : SC[x.s]; return '<div class="chip" style="--k:' + k[1] + '"><span>' + esc(x.n) + "</span><b>" + k[0] + "</b></div>"; }).join("") + "</div>"; };
   var list = function (a, empty) { return a.length ? "<ul class=key>" + a.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : '<p class="sm">' + empty + "</p>"; };
   function ratioBlock(c) {
-    var R = c.ratio; if (!R) return '<div class="box">Данных по этой стране недостаточно, чтобы показать модельное соотношение.</div>';
+    var R = c.ratio; if (!R) return '<div class="box">Атлас считает соотношение только там, где есть фонд акций страны и история цен; для этой страны их нет.</div>';
     var h = '<div class="fig"><div class="figt"><b>Модельное соотношение для рынка страны</b></div><div class="ratio">' + R.map(function (x) { return '<div style="width:' + x.p + "%;background:" + RC[x.k] + '">' + (x.p >= 10 ? x.p + " %" : "") + "</div>"; }).join("") + "</div>" +
       '<table><thead><tr><th>Часть</th><th class=n>Доля, %</th><th>Почему так</th></tr></thead><tbody>' + R.map(function (x) { return '<tr><td><i class="dot" style="background:' + RC[x.k] + '"></i><b>' + esc(x.n) + "</b></td><td class=n><b>" + x.p + "</b></td><td>" + x.why.map(function (w) { return '<div class="sm">' + esc(w) + "</div>"; }).join("") + "</td></tr>"; }).join("") + "</tbody></table>" +
-      '<div class="figs">Модель Атласа, одинаковая для всех читателей: не персональная инвестиционная рекомендация. Правила опираются на сегодняшние данные и на истории не проверялись.</div></div>';
+      '<div class="figs">Правило модельного портфеля Атласа, одинаковое для всех читателей: не персональная инвестиционная рекомендация. Доли пересматриваются раз в месяц. Факторы из профиля риска в доли не входят.</div></div>';
     if (c.inst && c.inst.note) h += '<div class="box">Доступ иностранных инвесторов ограничен: соотношение описывает рынок для тех, кому он открыт.</div>';
     return h;
   }
