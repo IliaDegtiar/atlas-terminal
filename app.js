@@ -219,6 +219,14 @@
     var M = [["cpi_yoy", "Инфляция, % г/г", 1, "cpi_yoy_ch6"], ["policy_rate", "Ключевая ставка, %", 2, "policy_rate_ch6"], ["real_rate", "Реальная ставка, п.п.", 1], ["y10", "Доходность 10 лет, %", 2, "y10_ch6"], ["unemp", "Безработица, %", 1, "unemp_ch6"], ["gdp_yoy", "Рост ВВП, % г/г", 1]];
     return '<table><thead><tr><th>Показатель</th><th class=n>Сейчас</th><th class=n>Полгода назад</th><th class=n>Место (от большего)</th><th class=n>Дата</th></tr></thead><tbody>' + M.map(function (m) { var v = c[m[0]], ch = m[3] ? c[m[3]] : null, d = c[m[0] + "_d"]; return "<tr><td><b>" + m[1] + "</b></td><td class=n><b>" + f1(v, m[2]) + "</b></td><td class=n>" + (v != null && ch != null ? f1(v - ch, m[2]) : "—") + "</td><td class=n>" + rk(m[0]) + "</td><td class=n>" + (d ? ml(d.slice(0, 7)) : "—") + "</td></tr>"; }).join("") + "</tbody></table>";
   }
+  var PMI = [["pmi_m", "PMI промышленности", "#C8392E"], ["pmi_s", "PMI услуг", "#4a6fa5"], ["pmi_c", "PMI сводный", "#B07A1E"]];
+  function pmiBlock(c) {
+    var P = c.pmi; if (!P) return "";
+    var have = PMI.filter(function (m) { return P[m[0]] && P[m[0]].length; }); if (!have.length) return "";
+    return '<h2>Деловая активность (PMI)</h2><div class="lead">Опрос менеджеров по закупкам: выше 50 — активность растёт, ниже 50 — снижается.</div>' +
+      '<table><thead><tr><th>Индекс</th><th class=n>Сейчас</th><th class=n>Месяц назад</th><th class=n>Год назад</th><th class=n>Дата</th></tr></thead><tbody>' + have.map(function (m) { var p = P[m[0]], n = p.length, v = function (i) { return n > i ? f1(p[n - 1 - i][1]) : "—"; }; return "<tr><td><b>" + m[1] + "</b></td><td class=n><b>" + v(0) + "</b></td><td class=n>" + v(1) + "</td><td class=n>" + v(12) + "</td><td class=n>" + ml(p[n - 1][0]) + "</td></tr>"; }).join("") + "</tbody></table>" +
+      fig("PMI: выше 50 — рост", "S&P Global PMI", line(have.map(function (m) { return { n: m[1], c: m[2], pts: P[m[0]].slice() }; }), { h: 220, w: 640, d: 1 }));
+  }
   var CT = [["", "Вывод"], ["economy", "Экономика"], ["money", "Деньги и ставки"], ["budget", "Госфинансы и торговля"], ["people", "Люди и управление"], ["invest", "Вложения"]];
   V.country = function (code, tab) {
     var c = cmap[code]; if (!c) return "<h1>Страна не найдена</h1>"; tab = tab || "";
@@ -229,7 +237,7 @@
       '<div class="acts">' + star("c:" + code) + ' <a class="fav" href="#/compare/' + code + '">⇄ Сравнить</a> <a class="fav" onclick="window.print()">⎙ Печать / PDF</a></div>' +
       '<div class="ptabs">' + CT.map(function (t) { return '<a href="#/country/' + code + (t[0] ? "/" + t[0] : "") + '" class="' + (t[0] === tab ? "on" : "") + '">' + t[1] + "</a>"; }).join("") + "</div>";
     if (tab === "economy") {
-      h += grid(chart("gdp_yoy", "Рост ВВП, % г/г", "национальная статистика, ОЭСР, МВФ", "#2D5A3F", true) + chart("cpi_yoy", "Инфляция, % г/г", "национальная статистика, ОЭСР, МВФ", "#C8392E") + chart("unemp", "Безработица, %", "национальная статистика, ОЭСР", "#B07A1E") + chart("ip", "Промышленное производство, % г/г", "национальная статистика, ОЭСР", "#4a6fa5", true) +
+      h += pmiBlock(c) + grid(chart("gdp_yoy", "Рост ВВП, % г/г", "национальная статистика, ОЭСР, МВФ", "#2D5A3F", true) + chart("cpi_yoy", "Инфляция, % г/г", "национальная статистика, ОЭСР, МВФ", "#C8392E") + chart("unemp", "Безработица, %", "национальная статистика, ОЭСР", "#B07A1E") + chart("ip", "Промышленное производство, % г/г", "национальная статистика, ОЭСР", "#4a6fa5", true) +
         chart("esi", "Экономические настроения (ESI)", "Европейская комиссия", "#B07A1E") + chart("biz", "Деловая активность (опрос бизнеса)", "национальные опросы", "#B07A1E") + chart("bci_ix", "Доверие бизнеса (BCI)", "ОЭСР", "#4a6fa5") +
         (c.profit && c.profit.pts && c.profit.pts.length ? "<div>" + fig("Прибыль компаний, % г/г", "национальная статистика", line([{ n: "прибыль", c: "#2D5A3F", pts: c.profit.pts }], { h: 180, w: 520, zero: true })) + "</div>" : ""));
     } else if (tab === "money") {
@@ -470,14 +478,18 @@
     ["Прогнозы", [["#/forecasts", "Мир"], ["#/forecasts/us", "Прогнозы по США"], ["#/macro", "Банки и доллар"]]], ["США", [["#/us", "Отрасли и компании"], ["#/usecon", "Экономика"]]], ["Портфель", [["#/portfolio", "Доли по странам"]]],
     ["Материалы", [["#/essays", "Очерки"], ["#/issues", "Выпуски"], ["#/glossary", "Глоссарий"]]], ["Избранное", [["#/fav", "Моё избранное"]]]];
   var ALIAS = { country: "#/countries", company: "#/us", essay: "#/essays" };
+  // расширения (лаборатория, разбор ISM) добавляют свои экраны и пункты меню
+  var EXT_API = { C: C, V: V, esc: esc, f1: f1, ml: ml, line: line, bars: bars, fig: fig, reroute: function () { var y = window.scrollY; route(); after(); window.scrollTo(0, y); },
+    nav: function (group, items, after_) { var g = NAV.filter(function (x) { return x[0] === group; })[0]; if (g) { g[1] = g[1].concat(items); return; } var i = NAV.map(function (x) { return x[0]; }).indexOf(after_); NAV.splice(i < 0 ? NAV.length : i + 1, 0, [group, items]); } };
+  (window.ATLAS_EXT || []).forEach(function (f) { f(EXT_API); });
   function route() {
     var h = location.hash || "#/", p = h.split("/"), r = p[1] || "", arg = p[2], sub = p[3], html;
     var key = r === "" ? "home" : r;
     if (key === "country") html = V.country(arg, sub); else if (key === "essay") html = V.essay(arg); else if (key === "compare") html = V.compare(arg); else if (key === "company") html = V.company(decodeURIComponent(arg || ""), sub); else html = (V[key] || V.home)(arg);
     app.innerHTML = html;
-    if (!(sub || (route.last && route.last[0] === r && route.last[1] === arg && (key === "country" || key === "company")))) window.scrollTo(0, 0);
+    if (!(sub && key === "ism" || sub || (route.last && route.last[0] === r && route.last[1] === arg && (key === "country" || key === "company")))) window.scrollTo(0, 0);
     route.last = [r, arg];
-    var cur = ALIAS[r] || (r === "forecasts" && arg === "us" ? "#/forecasts/us" : "#/" + r), grp = NAV[0];
+    var cur = ALIAS[r] || (r === "forecasts" && arg === "us" ? "#/forecasts/us" : r === "lab" && arg ? "#/lab/" + arg : "#/" + r), grp = NAV[0];
     NAV.forEach(function (g) { if (g[1].some(function (x) { return x[0] === cur; })) grp = g; });
     $("#nav").innerHTML = NAV.map(function (g) { return '<a href="' + g[1][0][0] + '" class="' + (g === grp ? "on" : "") + '">' + g[0] + "</a>"; }).join("");
     $("#sub").innerHTML = grp[1].length > 1 ? grp[1].map(function (x) { return '<a href="' + x[0] + '" class="' + (x[0] === cur ? "on" : "") + '">' + x[1] + "</a>"; }).join("") : "";
